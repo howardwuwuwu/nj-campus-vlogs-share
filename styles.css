@@ -53,6 +53,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   background: linear-gradient(to bottom, rgba(9, 10, 15, 0.86), rgba(9, 10, 15, 0));
   pointer-events: none;
@@ -88,6 +89,16 @@ html, body {
   color: var(--text-muted);
   padding-left: 6px;
   border-left: 1px solid var(--border);
+}
+
+.library-updated {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--glass);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  white-space: nowrap;
 }
 
 /* Main Stage Layout */

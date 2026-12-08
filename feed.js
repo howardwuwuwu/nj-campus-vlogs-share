@@ -6,13 +6,23 @@ const ui = Object.fromEntries(
 const seenStorageKey = 'nj-campus-vlogs-pages-seen-v1';
 const playerReadyTimeout = 12000;
 const feedTimeout = 12000;
+const refreshInterval = 5 * 60 * 1000;
+const updateTimeFormat = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai',
+  month: 'numeric',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
 const state = {
-  library: [],
+  library: new Map(),
   queue: [],
   cursor: 0,
   seen: new Set(),
 };
 
+let loadingLibrary = false;
 let embedTimer;
 let toastTimer;
 let lastWheelAt = 0;
@@ -26,7 +36,6 @@ try {
 }
 
 function prepareVideo(video) {
-  if (video?.review === 'hidden') return null;
   try {
     const url = new URL(video?.url);
     const isDouyin = /^(?:(?:www|m|v)\.)?(?:ies)?douyin\.com$/i.test(url.hostname);
@@ -35,7 +44,8 @@ function prepareVideo(video) {
       || url.searchParams.get('modal_id')
       || url.searchParams.get('vid');
     const embedId = /^\d{15,22}$/.test(videoId ?? '') ? videoId : null;
-    return { ...video, key: embedId || url.href, url: url.href, embedId };
+    const autoAddedAt = video.source === 'auto' ? Date.parse(video.addedAt) || 0 : 0;
+    return { ...video, key: embedId || url.href, url: url.href, embedId, autoAddedAt };
   } catch {
     return null;
   }
@@ -50,10 +60,15 @@ function shuffle(items) {
   return copy;
 }
 
+function comparePriority(first, second) {
+  return Number(Boolean(second.pinned)) - Number(Boolean(first.pinned))
+    || second.autoAddedAt - first.autoAddedAt;
+}
+
 function makeQueue(previousKey) {
-  const shuffled = shuffle(state.library).sort((first, second) => (
+  const shuffled = shuffle(state.library.values()).sort((first, second) => (
     Number(state.seen.has(first.key)) - Number(state.seen.has(second.key))
-    || Number(Boolean(second.pinned)) - Number(Boolean(first.pinned))
+    || comparePriority(first, second)
   ));
   if (shuffled.length > 1 && shuffled[0].key === previousKey) shuffled.push(shuffled.shift());
   return shuffled;
@@ -76,21 +91,28 @@ function showPlayerMessage(message, { loading = false, fallback = '', retry = fa
   ui.playerMessage.hidden = false;
 }
 
+function updateNavigation() {
+  const current = state.queue[state.cursor];
+  const count = state.library.size;
+  ui.feedCounter.textContent = count ? `第 ${(state.cursor % count) + 1} / ${count} 条` : '片库为空';
+  ui.prevBtn.disabled = state.cursor === 0;
+  ui.nextBtn.disabled = count === 0 || (count === 1 && state.library.has(current?.key));
+}
+
 function renderVideo() {
   const video = state.queue[state.cursor];
   if (!video) return;
 
-  const index = (state.cursor % state.library.length) + 1;
-  ui.feedCounter.textContent = `第 ${index} / ${state.library.length} 条`;
-  ui.prevBtn.disabled = state.cursor === 0;
-  ui.nextBtn.disabled = state.library.length < 2;
+  updateNavigation();
   ui.copyCurrentBtn.disabled = false;
   ui.openDouyinLink.href = video.url;
   ui.openDouyinLink.removeAttribute('aria-disabled');
 
   const needsReview = video.review === 'metadata';
   ui.captionTitle.textContent = needsReview ? '片名待核对' : video.title || '校园日常 Vlog';
-  ui.captionTag.textContent = needsReview ? '视频信息以抖音原片为准' : video.tag || '南京高校 · 校园日常';
+  const tag = needsReview ? '视频信息以抖音原片为准' : video.tag;
+  ui.captionTag.textContent = tag || '';
+  ui.captionTag.hidden = !tag;
   const author = video.author === '@抖音女大博主' ? '作者待核实' : video.author;
   ui.captionAuthor.textContent = needsReview ? '' : [author, video.duration].filter(Boolean).join(' · ');
   const fans = String(video.fans ?? '').trim();
@@ -99,7 +121,7 @@ function renderVideo() {
   ui.captionFans.textContent = showFans ? `粉丝 ${fans}` : '';
   ui.captionFans.classList.toggle('low', Boolean(video.under1k));
 
-  if (!state.seen.has(video.key) && state.seen.size >= state.library.length) state.seen.clear();
+  if (!state.seen.has(video.key) && state.seen.size >= state.library.size) state.seen.clear();
   state.seen.add(video.key);
   try {
     localStorage.setItem(seenStorageKey, JSON.stringify([...state.seen]));
@@ -139,48 +161,98 @@ function renderVideo() {
 }
 
 function move(direction) {
-  if (state.library.length < 2) return;
-  const destination = state.cursor + direction;
+  const current = state.queue[state.cursor];
+  if (!current) return;
+  let destination = state.cursor + direction;
   if (destination < 0) return;
   if (destination === state.queue.length) {
+    if (ui.nextBtn.disabled) return;
     state.seen.clear();
-    state.queue.push(...makeQueue(state.queue[state.cursor].key));
+    state.queue.push(...makeQueue(current.key));
+  }
+  if (!state.library.has(current.key)) {
+    state.queue.splice(state.cursor, 1);
+    if (direction > 0) destination--;
   }
   state.cursor = destination;
   renderVideo();
 }
 
-async function loadLibrary() {
-  showPlayerMessage('正在加载片库…', { loading: true });
-  ui.feedCounter.textContent = '正在准备视频…';
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), feedTimeout);
-  try {
-    const response = await fetch('./videos.json', { signal: controller.signal });
-    if (!response.ok) throw new Error('片库请求失败');
-    const data = await response.json();
-    if (!Array.isArray(data.videos)) throw new Error('片库格式无效');
-    const uniqueVideos = new Map();
-    for (const item of data.videos) {
-      const video = prepareVideo(item);
-      if (video && !uniqueVideos.has(video.key)) uniqueVideos.set(video.key, video);
-    }
-    state.library = [...uniqueVideos.values()];
-    if (!state.library.length) {
+function updateLibraryTime(value) {
+  const date = new Date(typeof value === 'string' ? value : NaN);
+  if (Number.isNaN(date.getTime())) {
+    ui.libraryUpdatedAt.hidden = true;
+    return;
+  }
+  ui.libraryUpdatedAt.dateTime = date.toISOString();
+  ui.libraryUpdatedAt.textContent = `更新 ${updateTimeFormat.format(date)}`;
+  ui.libraryUpdatedAt.hidden = false;
+}
+
+function applyLibrary(videos) {
+  const library = new Map();
+  const hidden = new Set();
+  for (const item of videos) {
+    const video = prepareVideo(item);
+    if (!video) continue;
+    if (video.review === 'hidden') hidden.add(video.key);
+    else if (!library.has(video.key)) library.set(video.key, video);
+  }
+  for (const key of hidden) library.delete(key);
+
+  const current = state.queue[state.cursor];
+  const additions = [...library.values()]
+    .filter((video) => video.key !== current?.key && !state.library.has(video.key) && !state.seen.has(video.key))
+    .sort(comparePriority);
+  state.library = library;
+  state.seen = new Set([...state.seen].filter((key) => library.has(key)));
+
+  if (!current) {
+    if (!library.size) {
       ui.feedCounter.textContent = '片库为空';
       showPlayerMessage('片库暂时没有可用视频。', { retry: true });
       return;
     }
-    state.seen = new Set([...state.seen].filter((key) => uniqueVideos.has(key)));
-    if (state.seen.size === state.library.length) state.seen.clear();
+    if (state.seen.size === library.size) state.seen.clear();
     state.queue = makeQueue();
     state.cursor = 0;
     renderVideo();
+    return;
+  }
+
+  const keepAvailable = (items) => items.map((video) => library.get(video.key)).filter(Boolean);
+  const history = keepAvailable(state.queue.slice(0, state.cursor));
+  const upcoming = keepAvailable(state.queue.slice(state.cursor + 1));
+  state.queue = [...history, library.get(current.key) ?? current, ...additions, ...upcoming];
+  state.cursor = history.length;
+  updateNavigation();
+  if (additions.length) showToast(`片库新增 ${additions.length} 条`);
+}
+
+async function loadLibrary() {
+  if (loadingLibrary) return;
+  loadingLibrary = true;
+  if (!state.queue.length) {
+    showPlayerMessage('正在加载片库…', { loading: true });
+    ui.feedCounter.textContent = '正在准备视频…';
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), feedTimeout);
+  try {
+    const response = await fetch('./videos.json', { cache: 'no-cache', signal: controller.signal });
+    if (!response.ok) throw new Error('片库请求失败');
+    const data = await response.json();
+    if (!Array.isArray(data.videos)) throw new Error('片库格式无效');
+    applyLibrary(data.videos);
+    updateLibraryTime(data.updatedAt);
   } catch {
-    ui.feedCounter.textContent = '片库加载失败';
-    showPlayerMessage('暂时无法加载片库，请重试。', { retry: true });
+    if (!state.queue.length) {
+      ui.feedCounter.textContent = '片库加载失败';
+      showPlayerMessage('暂时无法加载片库，请重试。', { retry: true });
+    }
   } finally {
     clearTimeout(timer);
+    loadingLibrary = false;
   }
 }
 
@@ -233,4 +305,11 @@ ui.captionBar.addEventListener('touchend', (event) => {
 }, { passive: true });
 
 ui.captionBar.addEventListener('touchcancel', () => { touchStart = null; });
+
+function refreshVisibleLibrary() {
+  if (document.visibilityState === 'visible') void loadLibrary();
+}
+
+document.addEventListener('visibilitychange', refreshVisibleLibrary);
+setInterval(refreshVisibleLibrary, refreshInterval);
 void loadLibrary();
