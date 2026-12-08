@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>南京高校女大校园日常 · 在线直刷</title>
+  <link rel="preconnect" href="https://open.douyin.com" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./feed.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title">南京高校女大日常</span>
+        <span id="feedCounter" class="feed-counter">正在准备视频…</span>
+      </div>
+    </header>
+
+    <main class="stage-wrapper">
+      <article class="player-card">
+        <div class="iframe-stage">
+          <div id="iframeMount"></div>
+          <div id="playerMessage" class="iframe-loading" hidden>
+            <div id="spinner" class="spinner" aria-hidden="true"></div>
+            <span id="playerStatus" role="status">正在加载片库…</span>
+            <a id="fallbackLink" target="_blank" rel="noopener noreferrer" hidden>在抖音打开</a>
+            <button id="retryButton" type="button" hidden>重新加载片库</button>
+          </div>
+          <noscript><p class="iframe-loading">需要启用 JavaScript 才能浏览视频。</p></noscript>
+        </div>
+        <div id="captionBar" class="video-caption-bar">
+          <div class="caption-tags-row">
+            <span id="captionTag" class="school-badge">南京高校 · 校园日常</span>
+            <span id="captionFans" class="fans-pill" hidden></span>
+          </div>
+          <div id="captionTitle" class="caption-title" aria-live="polite"></div>
+          <div class="caption-sub">
+            <span id="captionAuthor" class="caption-author"></span>
+            <span class="caption-instructions">
+              <span>点画面播放</span>
+              <span class="desktop-hint">按 ↑↓ 或右侧按钮切换</span>
+              <span class="mobile-hint">滑动这一区域或用右侧按钮切换</span>
+            </span>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <nav class="side-rail" aria-label="视频切换控制">
+      <button id="prevBtn" class="rail-btn" type="button" aria-label="上一条" title="上一条（↑）" disabled>
+        <span class="rail-icon" aria-hidden="true">▲</span>
+        <span class="rail-label">上一条</span>
+      </button>
+      <button id="nextBtn" class="rail-btn primary-next" type="button" aria-label="下一条" title="下一条（↓）" disabled>
+        <span class="rail-icon" aria-hidden="true">▼</span>
+        <span class="rail-label">下一条</span>
+      </button>
+      <button id="copyCurrentBtn" class="rail-btn" type="button" aria-label="复制视频链接" title="复制视频链接" disabled>
+        <span class="rail-icon" aria-hidden="true">🔗</span>
+        <span class="rail-label">复制</span>
+      </button>
+      <a id="openDouyinLink" class="rail-btn" target="_blank" rel="noopener noreferrer" aria-label="在抖音打开原片" aria-disabled="true" title="在抖音打开原片">
+        <span class="rail-icon" aria-hidden="true">↗</span>
+        <span class="rail-label">原片</span>
+      </a>
+    </nav>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
