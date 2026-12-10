@@ -9,6 +9,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from cohort import classify
+
 
 LIBRARY = Path(__file__).with_name('videos.json')
 SEARCH_URL = 'https://mcp.exa.ai/mcp'
@@ -20,19 +22,22 @@ SCHOOLS = (
     '中国药科大学', '南京晓庄学院', '金陵科技学院', '南京工程学院', '南京传媒学院',
 )
 TOPICS = re.compile(
-    r'vlog|校园[日生]|上学日记|上课日记|读研日常|大学[生日]|女大日常|'
+    r'vlog|校园[日生]|上学日记|上课日记|大学[生日]|女大日常|'
     r'学习日常|自习日常|图书馆日常|宿舍日常|食堂日常', re.IGNORECASE
 )
 OFF_TOPIC = re.compile(
     r'招生|报考|备考攻略|报志愿|考研辅导|专接本|学业规划|选校|上班日常|'
     r'直播带货|论文教程|丹阳校区|苏州校区|常州校区|无锡校区'
 )
+NANJING_TAG = re.compile(r'#南京(?=$|[\s#，。！、｜|])')
+CAMPUS_CONTEXT = re.compile(r'大学|校园|在校|宿舍|早八|上课')
 POST_ID = re.compile(r'[0-9]{19}')
 CANONICAL_PATH = re.compile(r'/(?:share/|m/)?video/([0-9]{19})/?')
 OBJECTIVE = (
     'Return original public individual Douyin video pages at www.douyin.com/video/<id>. '
-    'Prioritize recent student-created daily campus or study vlogs whose captions explicitly '
-    'name a Nanjing university. Exclude profile pages, admissions ads, tutorials and other cities.'
+    'Find Nanjing campus vlogs whose original captions describe the female student as a first- or '
+    'second-year undergraduate (大一 or 大二) or explicitly state she is 18, 19 or 20. '
+    'Exclude graduate and upper-year students, uncertain demographics, ads and other cities.'
 )
 
 
@@ -90,8 +95,9 @@ def discover(now):
     local_now = now.astimezone(timezone(timedelta(hours=8)))
     slot = (local_now.date().toordinal() * 2 + (local_now.hour >= 12)) * 2
     schools = [SCHOOLS[(slot + offset) % len(SCHOOLS)] for offset in range(2)]
-    queries = ['site:www.douyin.com/video/ ' + school + ' 女大学生 校园日常 vlog 学习日记 '
-               + str(now.year) for school in schools]
+    topics = ('大一 大二 女生 校园日常 vlog', '18岁 19岁 20岁 女大学生 校园日常 vlog')
+    queries = [f'site:www.douyin.com/video/ {school} {topic} {now.year}'
+               for school, topic in zip(schools, topics)]
     urls = []
     successful = 0
     for query in queries:
@@ -126,11 +132,23 @@ def verified_post(video_id):
             or not re.search(rf'src=["\']{re.escape(expected_player)}(?:&|["\'])', iframe)):
         return None
     title = ' '.join(title.split())
-    schools = [school for school in SCHOOLS if school in title]
-    if len(schools) != 1 or not TOPICS.search(title) or OFF_TOPIC.search(title):
+    cohort = classify(title)
+    school = campus_label(title)
+    if not cohort or not school:
         return None
-    return {'id': video_id, 'title': title, 'tag': schools[0],
+    return {'id': video_id, 'title': title, 'tag': school, 'cohort': cohort,
             'url': f'https://www.douyin.com/video/{video_id}', 'source': 'auto'}
+
+
+def campus_label(title):
+    if not TOPICS.search(title) or OFF_TOPIC.search(title):
+        return None
+    schools = [school for school in SCHOOLS if school in title]
+    if len(schools) == 1:
+        return schools[0]
+    if not schools and NANJING_TAG.search(title) and CAMPUS_CONTEXT.search(title):
+        return '南京高校'
+    return None
 
 
 def update_library(now, links):

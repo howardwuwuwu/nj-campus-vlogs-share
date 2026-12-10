@@ -7,6 +7,7 @@ const seenStorageKey = 'nj-campus-vlogs-pages-seen-v1';
 const playerReadyTimeout = 12000;
 const feedTimeout = 12000;
 const refreshInterval = 5 * 60 * 1000;
+const cohortLabels = Object.freeze({ 'year-1': '大一', 'year-2': '大二', 'age-18-20': '18–20 岁' });
 const updateTimeFormat = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai',
   month: 'numeric',
@@ -36,6 +37,7 @@ try {
 }
 
 function prepareVideo(video) {
+  if (!Object.hasOwn(cohortLabels, video?.cohort)) return null;
   try {
     const url = new URL(video?.url);
     const isDouyin = /^(?:(?:www|m|v)\.)?(?:ies)?douyin\.com$/i.test(url.hostname);
@@ -110,7 +112,7 @@ function renderVideo() {
 
   const needsReview = video.review === 'metadata';
   ui.captionTitle.textContent = needsReview ? '片名待核对' : video.title || '校园日常 Vlog';
-  const tag = needsReview ? '视频信息以抖音原片为准' : video.tag;
+  const tag = needsReview ? '视频信息以抖音原片为准' : [video.tag, cohortLabels[video.cohort]].filter(Boolean).join(' · ');
   ui.captionTag.textContent = tag || '';
   ui.captionTag.hidden = !tag;
   const author = video.author === '@抖音女大博主' ? '作者待核实' : video.author;
@@ -210,7 +212,7 @@ function applyLibrary(videos) {
   if (!current) {
     if (!library.size) {
       ui.feedCounter.textContent = '片库为空';
-      showPlayerMessage('片库暂时没有可用视频。', { retry: true });
+      showPlayerMessage('暂时没有符合收录条件的视频。', { retry: true });
       return;
     }
     if (state.seen.size === library.size) state.seen.clear();
