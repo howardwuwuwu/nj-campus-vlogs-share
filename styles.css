@@ -286,6 +286,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-
   cursor: wait;
   opacity: 0.6;
 }
+.feed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 8px;
+}
+.feed-actions .replay-action {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
 
 /* Right-side Douyin Switcher Rail */
 .side-rail {

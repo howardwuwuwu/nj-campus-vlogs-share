@@ -23,6 +23,8 @@ const state = {
   historyIndex: -1,
   current: null,
   seen: new Set(),
+  replaying: false,
+  replayQueue: [],
 };
 
 let loadingLibrary = false;
@@ -92,10 +94,11 @@ function showToast(message) {
   toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 2200);
 }
 
-function showPlayerMessage(message, { loading = false, fallback = '', retry = false } = {}) {
+function showPlayerMessage(message, { loading = false, fallback = '', retry = false, replay = false } = {}) {
   ui.playerStatus.textContent = message;
   ui.spinner.hidden = !loading;
   ui.retryButton.hidden = !retry;
+  ui.replayStartBtn.hidden = !replay;
   ui.fallbackLink.hidden = !fallback;
   if (fallback) ui.fallbackLink.href = fallback;
   else ui.fallbackLink.removeAttribute('href');
@@ -104,13 +107,24 @@ function showPlayerMessage(message, { loading = false, fallback = '', retry = fa
 
 function updateNavigation() {
   const remaining = unseenVideos().length;
-  ui.feedCounter.textContent = `未看 ${remaining} 条`;
+  const canReplay = state.library.size > 0;
+  const replayOnly = state.replaying && remaining === 0;
+  const singleReplay = replayOnly && state.library.size === 1;
+  const nextLabel = singleReplay ? '重播' : '下一条';
+  ui.feedCounter.textContent = `${state.replaying ? '回看中 · ' : ''}未看 ${remaining} 条`;
   ui.prevBtn.disabled = previousIndex() < 0;
-  ui.nextBtn.disabled = remaining === 0;
-  ui.feedNotice.hidden = !state.current || remaining > 0;
+  ui.nextBtn.disabled = remaining === 0 && !(state.replaying && canReplay);
+  ui.nextBtn.setAttribute('aria-label', nextLabel);
+  ui.nextBtn.title = `${nextLabel}（↓）`;
+  ui.nextRailLabel.textContent = nextLabel;
+  ui.feedNotice.hidden = !state.current || (remaining > 0 && !state.replaying);
   ui.checkNewBtn.disabled = loadingLibrary;
+  ui.replayToggleBtn.hidden = !state.replaying && !canReplay;
+  ui.replayToggleBtn.textContent = state.replaying ? '退出回看' : '回看已有视频';
   const status = loadingLibrary ? '正在检查新片…'
-    : libraryCheckFailed ? '暂时无法检查新片。' : '已看完当前片库。';
+    : libraryCheckFailed ? '暂时无法检查新片。'
+      : state.replaying ? (remaining > 0 ? '有新片，下一条优先播放。' : '正在回看已有视频。')
+        : '已看完当前片库。';
   if (ui.feedStatus.textContent !== status) ui.feedStatus.textContent = status;
 }
 
@@ -166,6 +180,28 @@ function renderVideo(video) {
   ui.iframeMount.append(iframe);
 }
 
+function addToHistory(video) {
+  state.historyIndex = state.history.push(video.key) - 1;
+  renderVideo(video);
+}
+
+function stopReplay() {
+  state.replaying = false;
+  state.replayQueue = [];
+}
+
+function playReplay() {
+  state.replayQueue = state.replayQueue.filter((key) => state.library.has(key));
+  if (!state.replayQueue.length) state.replayQueue = shuffle(state.library.keys());
+  if (state.library.size > 1 && state.replayQueue[0] === state.current?.key) {
+    if (state.replayQueue.length === 1) state.replayQueue = shuffle(state.library.keys());
+    if (state.replayQueue[0] === state.current.key) state.replayQueue.push(state.replayQueue.shift());
+  }
+  const video = state.library.get(state.replayQueue.shift());
+  if (video) addToHistory(video);
+  return Boolean(video);
+}
+
 async function playUnseen() {
   function pickVideo() {
     readSeen();
@@ -178,8 +214,8 @@ async function playUnseen() {
     } catch {
       // Keep the session's history if persistent storage is unavailable.
     }
-    state.historyIndex = state.history.push(video.key) - 1;
-    renderVideo(video);
+    stopReplay();
+    addToHistory(video);
     return true;
   }
 
@@ -199,9 +235,15 @@ async function move(direction) {
   }
 
   if (!await playUnseen()) {
-    updateNavigation();
+    if (!state.replaying || !playReplay()) updateNavigation();
     if (Date.now() - lastLibraryCheck >= exhaustedRefreshInterval) void loadLibrary();
   }
+}
+
+async function startReplay() {
+  if (!state.library.size) return;
+  state.replaying = true;
+  await move(1);
 }
 
 function updateLibraryTime(value) {
@@ -230,10 +272,11 @@ async function applyLibrary(videos) {
   const additions = [...library.values()].filter((video) => !state.library.has(video.key) && !state.seen.has(video.key));
   state.library = library;
   if (!state.current) {
-    if (!await playUnseen()) {
+    await playUnseen();
+    if (!state.current) {
       const message = library.size ? '已看完当前片库。新片入库后会自动出现。'
         : '暂时没有符合收录条件的视频。';
-      showPlayerMessage(message, { retry: true });
+      showPlayerMessage(message, { retry: true, replay: library.size > 0 });
     }
   } else if (additions.length) {
     showToast(`新增 ${additions.length} 条，往下刷查看`);
@@ -246,8 +289,9 @@ async function loadLibrary() {
   lastLibraryCheck = Date.now();
   updateNavigation();
   if (!state.current) {
-    showPlayerMessage('正在加载片库…', { loading: true });
-    ui.feedCounter.textContent = '正在准备视频…';
+    const canReplay = state.library.size > 0;
+    showPlayerMessage(canReplay ? '正在检查新片…' : '正在加载片库…', { loading: true, replay: canReplay });
+    if (!canReplay) ui.feedCounter.textContent = '正在准备视频…';
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), feedTimeout);
@@ -262,7 +306,7 @@ async function loadLibrary() {
   } catch {
     libraryCheckFailed = true;
     if (!state.current) {
-      showPlayerMessage('暂时无法加载片库，请重试。', { retry: true });
+      showPlayerMessage('暂时无法加载片库，请重试。', { retry: true, replay: state.library.size > 0 });
     }
   } finally {
     clearTimeout(timer);
@@ -276,6 +320,12 @@ ui.nextBtn.addEventListener('click', () => move(1));
 ui.prevBtn.addEventListener('click', () => move(-1));
 ui.retryButton.addEventListener('click', loadLibrary);
 ui.checkNewBtn.addEventListener('click', loadLibrary);
+ui.replayStartBtn.addEventListener('click', startReplay);
+ui.replayToggleBtn.addEventListener('click', () => {
+  if (!state.replaying) return startReplay();
+  stopReplay();
+  updateNavigation();
+});
 
 ui.copyCurrentBtn.addEventListener('click', async () => {
   const video = state.current;
