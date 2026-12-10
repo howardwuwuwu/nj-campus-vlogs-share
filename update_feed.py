@@ -22,17 +22,30 @@ SCHOOLS = (
     '中国药科大学', '南京晓庄学院', '金陵科技学院', '南京工程学院', '南京传媒学院',
 )
 TOPICS = re.compile(
-    r'vlog|校园[日生]|上学日记|上课日记|大学[生日]|女大日常|'
+    r'vlog|校园[日生]|上学日记|上课日记|大学[生日]|女大日常|日常生活|'
     r'读研日常|研究生日常|学习日常|自习日常|图书馆日常|宿舍日常|食堂|开学|返校|暑期学校',
     re.IGNORECASE,
 )
 OFF_TOPIC = re.compile(
     r'招生|报考|备考攻略|报志愿|高考|志愿填报|考研辅导|专接本|学业规划|选校|上班日常|'
-    r'直播带货|论文教程|搬运|受害|悬疑案件|教资培训|丹阳校区|苏州校区|常州校区|无锡校区'
+    r'直播带货|论文教程|搬运|受害|悬疑案件|教资培训|高中生|初中生|小学生|'
+    r'丹阳校区|苏州校区|常州校区|无锡校区|淮安校区|镇江校区'
 )
-NANJING_CONTEXT = re.compile(r'#南京(?=$|[\s#，。！、｜|])|在南京(?:上大学|读大学|读研)|南京高校|南京校园')
+NANJING_CONTEXT = re.compile(
+    r'#南京(?:市)?(?=$|[\s#，。！、｜|])|'
+    r'南京(?:市)?(?:上大学|上学|上课|读大学|读大[一二三四五]|读本科|读研|'
+    r'念大学|念书|读书|求学|的?(?:大学生|女大学生|本科生|研究生|女大|高校|校园|校区))|'
+    r'(?:大学生|本科生|研究生|女大)(?:在南京(?:市)?|南京(?:市)?(?:一日|一天|日常|校园))'
+)
+OTHER_STUDY_CITY = re.compile(
+    r'在(?:苏州|无锡|常州|镇江|扬州|南通|盐城|连云港|泰州|宿迁|淮安|徐州|上海|杭州|合肥)'
+    r'(?:市)?(?:上学|上大学|读大学|读本科|读研)'
+)
+COLLEGE_CONTEXT = re.compile(
+    r'大学|高校|本科|研究生|读研|女大|研[一二三四]|大[一二三四五](?![些串片口批堆])'
+)
 CAMPUS_CONTEXT = re.compile(
-    r'大学生|女大|校园|在校|宿舍|寝室|舍友|早八|上课|下课|新生|返校|开学|食堂|'
+    r'大学生|大学牲|女大|校园|在校|宿舍|寝室|舍友|早八|上学|上课|下课|新生|返校|开学|食堂|'
     r'读研|研究生|研[一二三]|大[一二三四五]|暑期学校|选课|实验室|自习|军训|课程'
 )
 SCHOOL_ALIASES = {
@@ -44,8 +57,9 @@ CANONICAL_PATH = re.compile(r'/(?:share/|m/)?video/([0-9]{19})/?')
 OBJECTIVE = (
     'Return original public individual Douyin video pages at www.douyin.com/video/<id>. '
     'Find first-person daily life or study vlogs by university students in Nanjing, at any year '
-    'or degree level. When the query includes an age, look for female creators who explicitly '
-    'state that age in the original caption. Exclude advertisements, reposts and other cities.'
+    'or degree level. Look for original captions explicitly saying the creator studies in '
+    'Nanjing, even if no university is named. When asked for an age, prioritize explicit '
+    'self-reported ages. Exclude advertisements, reposts and other cities.'
 )
 
 
@@ -99,15 +113,15 @@ def read_search_results(raw):
 
 
 def discover(now):
-    # Search city-wide captions too, since some creators tag Nanjing without naming their school.
+    # Reserve one query for people who describe studying in Nanjing without naming a school.
     local_now = now.astimezone(timezone(timedelta(hours=8)))
     session = local_now.date().toordinal() * 2 + (local_now.hour >= 12)
     slot = session * 2
     schools = [SCHOOLS[(slot + offset) % len(SCHOOLS)] for offset in range(2)]
-    campus_topic = ('上课食堂 宿舍日常', '校园学习日记', '本科和读研日常')[session % 3]
+    city_phrase = ('在南京上学', '在南京上大学', '南京大学生的一天', '在南京读研')[session % 4]
     age = 18 + session % 3
     queries = [
-        f'site:www.douyin.com/video/ 南京 大学生 校园日常 Vlog {campus_topic}',
+        f'site:www.douyin.com/video/ {city_phrase} 大学生 校园日常 Vlog',
         f'site:www.douyin.com/video/ {schools[0]} {schools[1]} 大学生 读研 校园日常 Vlog {local_now.year}',
         f'site:www.douyin.com/video/ 南京 {age}岁 女大学生 校园日常 Vlog',
     ]
@@ -164,8 +178,10 @@ def campus_label(title):
             schools.add(school)
     if len(schools) == 1:
         return next(iter(schools))
-    if schools or NANJING_CONTEXT.search(title):
+    if schools:
         return '南京高校'
+    if COLLEGE_CONTEXT.search(title) and NANJING_CONTEXT.search(title) and not OTHER_STUDY_CITY.search(title):
+        return '南京'
     return None
 
 
