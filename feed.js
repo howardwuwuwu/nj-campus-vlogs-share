@@ -8,7 +8,6 @@ const playerReadyTimeout = 12000;
 const feedTimeout = 12000;
 const refreshInterval = 5 * 60 * 1000;
 const exhaustedRefreshInterval = 60 * 1000;
-const cohortLabels = Object.freeze({ 'year-1': '大一', 'year-2': '大二', 'age-18-20': '18–20 岁' });
 const updateTimeFormat = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai',
   month: 'numeric',
@@ -23,6 +22,7 @@ const state = {
   historyIndex: -1,
   current: null,
   seen: new Set(),
+  ageOnly: false,
   replaying: false,
   replayQueue: [],
 };
@@ -47,7 +47,6 @@ function readSeen() {
 }
 
 function prepareVideo(video) {
-  if (!Object.hasOwn(cohortLabels, video?.cohort)) return null;
   try {
     const url = new URL(video?.url);
     const isDouyin = /^(?:(?:www|m|v)\.)?(?:ies)?douyin\.com$/i.test(url.hostname);
@@ -77,13 +76,22 @@ function comparePriority(first, second) {
     || second.autoAddedAt - first.autoAddedAt;
 }
 
+function matchesFilter(video) {
+  return Boolean(video) && (!state.ageOnly || video.age18To20Female === true);
+}
+
+function selectedVideos() {
+  return [...state.library.values()].filter(matchesFilter);
+}
+
 function unseenVideos() {
-  return [...state.library.values()].filter((video) => !state.seen.has(video.key));
+  return selectedVideos().filter((video) => !state.seen.has(video.key));
 }
 
 function previousIndex() {
+  if (!state.current) return -1;
   let index = state.historyIndex - 1;
-  while (index >= 0 && !state.library.has(state.history[index])) index--;
+  while (index >= 0 && !matchesFilter(state.library.get(state.history[index]))) index--;
   return index;
 }
 
@@ -106,10 +114,11 @@ function showPlayerMessage(message, { loading = false, fallback = '', retry = fa
 }
 
 function updateNavigation() {
-  const remaining = unseenVideos().length;
-  const canReplay = state.library.size > 0;
+  const available = selectedVideos();
+  const remaining = available.filter((video) => !state.seen.has(video.key)).length;
+  const canReplay = available.length > 0;
   const replayOnly = state.replaying && remaining === 0;
-  const singleReplay = replayOnly && state.library.size === 1;
+  const singleReplay = replayOnly && available.length === 1;
   const nextLabel = singleReplay ? '重播' : '下一条';
   ui.feedCounter.textContent = `${state.replaying ? '回看中 · ' : ''}未看 ${remaining} 条`;
   ui.prevBtn.disabled = previousIndex() < 0;
@@ -124,7 +133,7 @@ function updateNavigation() {
   const status = loadingLibrary ? '正在检查新片…'
     : libraryCheckFailed ? '暂时无法检查新片。'
       : state.replaying ? (remaining > 0 ? '有新片，下一条优先播放。' : '正在回看已有视频。')
-        : '已看完当前片库。';
+        : state.ageOnly ? '已看完这个分类。' : '已看完当前片库。';
   if (ui.feedStatus.textContent !== status) ui.feedStatus.textContent = status;
 }
 
@@ -138,9 +147,10 @@ function renderVideo(video) {
 
   const needsReview = video.review === 'metadata';
   ui.captionTitle.textContent = needsReview ? '片名待核对' : video.title || '校园日常 Vlog';
-  const tag = needsReview ? '视频信息以抖音原片为准' : [video.tag, cohortLabels[video.cohort]].filter(Boolean).join(' · ');
+  const tag = needsReview ? '视频信息以抖音原片为准' : video.tag;
   ui.captionTag.textContent = tag || '';
   ui.captionTag.hidden = !tag;
+  ui.captionAgeLabel.hidden = video.age18To20Female !== true;
   const author = video.author === '@抖音女大博主' ? '作者待核实' : video.author;
   ui.captionAuthor.textContent = needsReview ? '' : [author, video.duration].filter(Boolean).join(' · ');
   const fans = String(video.fans ?? '').trim();
@@ -191,10 +201,11 @@ function stopReplay() {
 }
 
 function playReplay() {
-  state.replayQueue = state.replayQueue.filter((key) => state.library.has(key));
-  if (!state.replayQueue.length) state.replayQueue = shuffle(state.library.keys());
-  if (state.library.size > 1 && state.replayQueue[0] === state.current?.key) {
-    if (state.replayQueue.length === 1) state.replayQueue = shuffle(state.library.keys());
+  const keys = selectedVideos().map((video) => video.key);
+  state.replayQueue = state.replayQueue.filter((key) => matchesFilter(state.library.get(key)));
+  if (!state.replayQueue.length) state.replayQueue = shuffle(keys);
+  if (keys.length > 1 && state.replayQueue[0] === state.current?.key) {
+    if (state.replayQueue.length === 1) state.replayQueue = shuffle(keys);
     if (state.replayQueue[0] === state.current.key) state.replayQueue.push(state.replayQueue.shift());
   }
   const video = state.library.get(state.replayQueue.shift());
@@ -202,8 +213,9 @@ function playReplay() {
   return Boolean(video);
 }
 
-async function playUnseen() {
+async function playUnseen(whenIdle = false) {
   function pickVideo() {
+    if (whenIdle && state.current) return false;
     readSeen();
     const [video] = shuffle(unseenVideos()).sort(comparePriority);
     if (!video) return false;
@@ -241,9 +253,46 @@ async function move(direction) {
 }
 
 async function startReplay() {
-  if (!state.library.size) return;
+  if (!selectedVideos().length) return;
   state.replaying = true;
   await move(1);
+}
+
+function showEmptySelection() {
+  const canReplay = selectedVideos().length > 0;
+  let message;
+  if (canReplay) {
+    message = state.ageOnly ? '已看完这个分类。新片入库后会自动出现。'
+      : '已看完当前片库。新片入库后会自动出现。';
+  } else {
+    message = state.ageOnly ? '暂未收录年龄范围可核实的 18–20 岁女生视频。' : '暂时没有符合收录条件的视频。';
+  }
+  showPlayerMessage(message, { retry: true, replay: canReplay });
+}
+
+function clearCurrentVideo() {
+  state.current = null;
+  clearTimeout(embedTimer);
+  ui.iframeMount.replaceChildren();
+  ui.captionBar.hidden = true;
+  ui.copyCurrentBtn.disabled = true;
+  ui.openDouyinLink.removeAttribute('href');
+  ui.openDouyinLink.setAttribute('aria-disabled', 'true');
+}
+
+async function selectFilter(ageOnly) {
+  if (state.ageOnly === ageOnly) return;
+  state.ageOnly = ageOnly;
+  ui.allVideosBtn.setAttribute('aria-pressed', String(!ageOnly));
+  ui.ageVideosBtn.setAttribute('aria-pressed', String(ageOnly));
+  stopReplay();
+
+  if (!matchesFilter(state.current)) {
+    clearCurrentVideo();
+    showEmptySelection();
+    await playUnseen(true);
+  }
+  updateNavigation();
 }
 
 function updateLibraryTime(value) {
@@ -269,15 +318,20 @@ async function applyLibrary(videos) {
   for (const key of hidden) library.delete(key);
 
   readSeen();
-  const additions = [...library.values()].filter((video) => !state.library.has(video.key) && !state.seen.has(video.key));
+  const additions = [...library.values()].filter((video) => matchesFilter(video)
+    && !state.library.has(video.key) && !state.seen.has(video.key));
   state.library = library;
+  const updated = state.current && library.get(state.current.key);
+  if (state.current && state.ageOnly && !matchesFilter(updated)) {
+    stopReplay();
+    clearCurrentVideo();
+  } else if (updated) {
+    state.current = updated;
+    ui.captionAgeLabel.hidden = updated.age18To20Female !== true;
+  }
   if (!state.current) {
-    await playUnseen();
-    if (!state.current) {
-      const message = library.size ? '已看完当前片库。新片入库后会自动出现。'
-        : '暂时没有符合收录条件的视频。';
-      showPlayerMessage(message, { retry: true, replay: library.size > 0 });
-    }
+    await playUnseen(true);
+    if (!state.current) showEmptySelection();
   } else if (additions.length) {
     showToast(`新增 ${additions.length} 条，往下刷查看`);
   }
@@ -289,7 +343,7 @@ async function loadLibrary() {
   lastLibraryCheck = Date.now();
   updateNavigation();
   if (!state.current) {
-    const canReplay = state.library.size > 0;
+    const canReplay = selectedVideos().length > 0;
     showPlayerMessage(canReplay ? '正在检查新片…' : '正在加载片库…', { loading: true, replay: canReplay });
     if (!canReplay) ui.feedCounter.textContent = '正在准备视频…';
   }
@@ -306,7 +360,7 @@ async function loadLibrary() {
   } catch {
     libraryCheckFailed = true;
     if (!state.current) {
-      showPlayerMessage('暂时无法加载片库，请重试。', { retry: true, replay: state.library.size > 0 });
+      showPlayerMessage('暂时无法加载片库，请重试。', { retry: true, replay: selectedVideos().length > 0 });
     }
   } finally {
     clearTimeout(timer);
@@ -318,6 +372,8 @@ async function loadLibrary() {
 
 ui.nextBtn.addEventListener('click', () => move(1));
 ui.prevBtn.addEventListener('click', () => move(-1));
+ui.allVideosBtn.addEventListener('click', () => selectFilter(false));
+ui.ageVideosBtn.addEventListener('click', () => selectFilter(true));
 ui.retryButton.addEventListener('click', loadLibrary);
 ui.checkNewBtn.addEventListener('click', loadLibrary);
 ui.replayStartBtn.addEventListener('click', startReplay);

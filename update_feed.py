@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from cohort import classify
+from cohort import is_age_18_to_20_female
 
 
 LIBRARY = Path(__file__).with_name('videos.json')
@@ -23,21 +23,29 @@ SCHOOLS = (
 )
 TOPICS = re.compile(
     r'vlog|校园[日生]|上学日记|上课日记|大学[生日]|女大日常|'
-    r'学习日常|自习日常|图书馆日常|宿舍日常|食堂日常', re.IGNORECASE
+    r'读研日常|研究生日常|学习日常|自习日常|图书馆日常|宿舍日常|食堂|开学|返校|暑期学校',
+    re.IGNORECASE,
 )
 OFF_TOPIC = re.compile(
-    r'招生|报考|备考攻略|报志愿|考研辅导|专接本|学业规划|选校|上班日常|'
-    r'直播带货|论文教程|丹阳校区|苏州校区|常州校区|无锡校区'
+    r'招生|报考|备考攻略|报志愿|高考|志愿填报|考研辅导|专接本|学业规划|选校|上班日常|'
+    r'直播带货|论文教程|搬运|受害|悬疑案件|教资培训|丹阳校区|苏州校区|常州校区|无锡校区'
 )
-NANJING_TAG = re.compile(r'#南京(?=$|[\s#，。！、｜|])')
-CAMPUS_CONTEXT = re.compile(r'大学|校园|在校|宿舍|早八|上课')
+NANJING_CONTEXT = re.compile(r'#南京(?=$|[\s#，。！、｜|])|在南京(?:上大学|读大学|读研)|南京高校|南京校园')
+CAMPUS_CONTEXT = re.compile(
+    r'大学生|女大|校园|在校|宿舍|寝室|舍友|早八|上课|下课|新生|返校|开学|食堂|'
+    r'读研|研究生|研[一二三]|大[一二三四五]|暑期学校|选课|实验室|自习|军训|课程'
+)
+SCHOOL_ALIASES = {
+    '南艺': '南京艺术学院', '南理工': '南京理工大学', '南邮': '南京邮电大学',
+    '南航': '南京航空航天大学', '南农': '南京农业大学', '南林': '南京林业大学',
+}
 POST_ID = re.compile(r'[0-9]{19}')
 CANONICAL_PATH = re.compile(r'/(?:share/|m/)?video/([0-9]{19})/?')
 OBJECTIVE = (
     'Return original public individual Douyin video pages at www.douyin.com/video/<id>. '
-    'Find Nanjing campus vlogs whose original captions describe the female student as a first- or '
-    'second-year undergraduate (大一 or 大二) or explicitly state she is 18, 19 or 20. '
-    'Exclude graduate and upper-year students, uncertain demographics, ads and other cities.'
+    'Find first-person daily life or study vlogs by university students in Nanjing, at any year '
+    'or degree level. When the query includes an age, look for female creators who explicitly '
+    'state that age in the original caption. Exclude advertisements, reposts and other cities.'
 )
 
 
@@ -96,13 +104,12 @@ def discover(now):
     session = local_now.date().toordinal() * 2 + (local_now.hour >= 12)
     slot = session * 2
     schools = [SCHOOLS[(slot + offset) % len(SCHOOLS)] for offset in range(2)]
-    year_term = ('大一女生', '大二女生')[session % 2]
-    city_term = ('大一女生', '大二文科女', '18岁女大学生', '19岁女大学生', '20岁女大学生')[session % 5]
+    campus_topic = ('上课食堂 宿舍日常', '校园学习日记', '本科和读研日常')[session % 3]
     age = 18 + session % 3
     queries = [
-        f'site:www.douyin.com/video/ 南京 {city_term} 校园日常 Vlog 早八 宿舍 上课',
-        f'site:www.douyin.com/video/ {schools[0]} {year_term} 校园日常 Vlog {local_now.year}',
-        f'site:www.douyin.com/video/ {schools[1]} {age}岁 女大学生 校园日常 Vlog {local_now.year}',
+        f'site:www.douyin.com/video/ 南京 大学生 校园日常 Vlog {campus_topic}',
+        f'site:www.douyin.com/video/ {schools[0]} {schools[1]} 大学生 读研 校园日常 Vlog {local_now.year}',
+        f'site:www.douyin.com/video/ 南京 {age}岁 女大学生 校园日常 Vlog',
     ]
     urls = []
     successful = 0
@@ -138,21 +145,26 @@ def verified_post(video_id):
             or not re.search(rf'src=["\']{re.escape(expected_player)}(?:&|["\'])', iframe)):
         return None
     title = ' '.join(title.split())
-    cohort = classify(title)
     school = campus_label(title)
-    if not cohort or not school:
+    if not school:
         return None
-    return {'id': video_id, 'title': title, 'tag': school, 'cohort': cohort,
+    post = {'id': video_id, 'title': title, 'tag': school,
             'url': f'https://www.douyin.com/video/{video_id}', 'source': 'auto'}
+    if is_age_18_to_20_female(title):
+        post['age18To20Female'] = True
+    return post
 
 
 def campus_label(title):
-    if not TOPICS.search(title) or OFF_TOPIC.search(title):
+    if not TOPICS.search(title) or not CAMPUS_CONTEXT.search(title) or OFF_TOPIC.search(title):
         return None
-    schools = [school for school in SCHOOLS if school in title]
+    schools = {school for school in SCHOOLS if school in title}
+    for alias, school in SCHOOL_ALIASES.items():
+        if re.search(rf'(?:^|[#\s]){alias}(?=$|[\s#·的校园在研大食宿开vV])', title):
+            schools.add(school)
     if len(schools) == 1:
-        return schools[0]
-    if not schools and NANJING_TAG.search(title) and CAMPUS_CONTEXT.search(title):
+        return next(iter(schools))
+    if schools or NANJING_CONTEXT.search(title):
         return '南京高校'
     return None
 
@@ -183,10 +195,8 @@ def update_library(now, links):
         except (subprocess.CalledProcessError, ValueError) as exc:
             print(f'Could not verify video {video_id}: {exc}', file=sys.stderr)
             continue
-        if post:
+        if post and (len(new) < 8 or post.get('age18To20Female')):
             new.append(post)
-        if len(new) == 4:
-            break
     if candidates and not checked:
         raise RuntimeError('Could not verify any candidates; library files were not changed')
     if new:

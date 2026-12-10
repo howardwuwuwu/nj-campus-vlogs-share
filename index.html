@@ -3,18 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>南京高校女大校园日常 · 在线直刷</title>
+  <title>南京高校校园日常 · 在线直刷</title>
   <link rel="preconnect" href="https://open.douyin.com" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=a27fb2d5">
-  <script src="./feed.js?v=68382fba" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=1bd88d8e">
+  <script src="./feed.js?v=fb004c90" defer></script>
 </head>
 <body>
   <div class="app-shell">
     <header class="top-bar">
       <div class="brand-pill">
         <span class="brand-dot" aria-hidden="true"></span>
-        <span class="brand-title">南京高校女大日常</span>
+        <span class="brand-title">南京高校校园日常</span>
         <span id="feedCounter" class="feed-counter">正在准备视频…</span>
+      </div>
+      <div class="filter-row">
+        <div class="feed-filters" role="group" aria-label="视频筛选">
+          <button id="allVideosBtn" type="button" aria-pressed="true">全部视频</button>
+          <button id="ageVideosBtn" type="button" aria-pressed="false">18–20 岁女生</button>
+        </div>
       </div>
       <time id="libraryUpdatedAt" class="library-updated" hidden></time>
     </header>
@@ -37,6 +43,7 @@
         <div id="captionBar" class="video-caption-bar" hidden>
           <div class="caption-tags-row">
             <span id="captionTag" class="school-badge">南京高校 · 校园日常</span>
+            <span id="captionAgeLabel" class="age-badge" hidden>18–20 岁女生</span>
             <span id="captionFans" class="fans-pill" hidden></span>
           </div>
           <div id="captionTitle" class="caption-title" aria-live="polite"></div>

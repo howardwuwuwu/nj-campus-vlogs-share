@@ -91,6 +91,34 @@ html, body {
   border-left: 1px solid var(--border);
 }
 
+.feed-filters {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--glass-strong);
+}
+.feed-filters button {
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.feed-filters button[aria-pressed="true"] {
+  background: rgba(37, 244, 238, 0.14);
+  border-color: rgba(37, 244, 238, 0.35);
+  color: var(--cyan);
+}
+
 .library-updated {
   padding: 6px 10px;
   border: 1px solid var(--border);
@@ -109,7 +137,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 58px 84px 20px 20px;
+  padding: 68px 84px 20px 20px;
 }
 
 /* Vertical Video Card Container */
@@ -205,8 +233,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-
 .caption-tags-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 5px 8px;
   margin-bottom: 5px;
 }
 .school-badge {
@@ -220,7 +248,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-
   padding: 2px 9px;
   border-radius: 999px;
 }
+.age-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #ffc4d6;
+  background: rgba(254, 44, 85, 0.18);
+  font-size: 11.5px;
+  font-weight: 700;
+}
 .fans-pill {
+  margin-left: auto;
   font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
@@ -375,8 +412,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-
   }
   .top-bar {
     padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+    gap: 6px 8px;
   }
   .brand-title { font-size: 12.5px; }
+  .filter-row {
+    flex-basis: 100%;
+    order: 1;
+    pointer-events: none;
+  }
+  .filter-row .feed-filters { pointer-events: auto; }
   .video-caption-bar {
     padding: 10px 76px calc(12px + env(safe-area-inset-bottom, 0px)) 14px;
   }
@@ -421,4 +465,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+@media (max-width: 700px) {
+  .toast { top: calc(118px + env(safe-area-inset-top, 0px)); }
 }
