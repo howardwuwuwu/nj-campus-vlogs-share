@@ -91,13 +91,19 @@ def read_search_results(raw):
 
 
 def discover(now):
-    # Rotate the two schools in each run to cover the library over multiple days.
+    # Search city-wide captions too, since some creators tag Nanjing without naming their school.
     local_now = now.astimezone(timezone(timedelta(hours=8)))
-    slot = (local_now.date().toordinal() * 2 + (local_now.hour >= 12)) * 2
+    session = local_now.date().toordinal() * 2 + (local_now.hour >= 12)
+    slot = session * 2
     schools = [SCHOOLS[(slot + offset) % len(SCHOOLS)] for offset in range(2)]
-    topics = ('大一 大二 女生 校园日常 vlog', '18岁 19岁 20岁 女大学生 校园日常 vlog')
-    queries = [f'site:www.douyin.com/video/ {school} {topic} {now.year}'
-               for school, topic in zip(schools, topics)]
+    year_term = ('大一女生', '大二女生')[session % 2]
+    city_term = ('大一女生', '大二文科女', '18岁女大学生', '19岁女大学生', '20岁女大学生')[session % 5]
+    age = 18 + session % 3
+    queries = [
+        f'site:www.douyin.com/video/ 南京 {city_term} 校园日常 Vlog 早八 宿舍 上课',
+        f'site:www.douyin.com/video/ {schools[0]} {year_term} 校园日常 Vlog {local_now.year}',
+        f'site:www.douyin.com/video/ {schools[1]} {age}岁 女大学生 校园日常 Vlog {local_now.year}',
+    ]
     urls = []
     successful = 0
     for query in queries:
@@ -114,7 +120,7 @@ def discover(now):
             print(f'Search failed for one query: {exc}', file=sys.stderr)
     if not successful:
         raise RuntimeError('No search query completed successfully; library files were not changed')
-    print(f'Searched {", ".join(schools)}. Search results: {len(urls)}.')
+    print(f'Searched Nanjing and {", ".join(schools)}. Search results: {len(urls)}.')
     return urls
 
 
@@ -164,7 +170,7 @@ def update_library(now, links):
     if not links:
         # The high bits correlate with creation time. Use them only to screen out stale
         # search results and sort candidates, never as a verified date on the public page.
-        earliest = int((now - timedelta(days=180)).timestamp())
+        earliest = int((now - timedelta(days=365)).timestamp())
         latest = int((now + timedelta(days=1)).timestamp())
         candidates = {video_id for video_id in candidates
                       if earliest <= (int(video_id) >> 32) <= latest}

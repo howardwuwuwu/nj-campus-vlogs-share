@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>南京高校女大校园日常 · 在线直刷</title>
   <link rel="preconnect" href="https://open.douyin.com" crossorigin>
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./feed.js" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=f603e253">
+  <script src="./feed.js?v=7782a514" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -27,11 +27,11 @@
             <div id="spinner" class="spinner" aria-hidden="true"></div>
             <span id="playerStatus" role="status">正在加载片库…</span>
             <a id="fallbackLink" target="_blank" rel="noopener noreferrer" hidden>在抖音打开</a>
-            <button id="retryButton" type="button" hidden>重新加载片库</button>
+            <button id="retryButton" type="button" hidden>检查新片</button>
           </div>
           <noscript><p class="iframe-loading">需要启用 JavaScript 才能浏览视频。</p></noscript>
         </div>
-        <div id="captionBar" class="video-caption-bar">
+        <div id="captionBar" class="video-caption-bar" hidden>
           <div class="caption-tags-row">
             <span id="captionTag" class="school-badge">南京高校 · 校园日常</span>
             <span id="captionFans" class="fans-pill" hidden></span>
@@ -44,6 +44,10 @@
               <span class="desktop-hint">按 ↑↓ 或右侧按钮切换</span>
               <span class="mobile-hint">滑动这一区域或用右侧按钮切换</span>
             </span>
+          </div>
+          <div id="feedNotice" class="feed-notice" hidden>
+            <span id="feedStatus" role="status"></span>
+            <button id="checkNewBtn" type="button">检查新片</button>
           </div>
         </div>
       </article>

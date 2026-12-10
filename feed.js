@@ -7,6 +7,7 @@ const seenStorageKey = 'nj-campus-vlogs-pages-seen-v1';
 const playerReadyTimeout = 12000;
 const feedTimeout = 12000;
 const refreshInterval = 5 * 60 * 1000;
+const exhaustedRefreshInterval = 60 * 1000;
 const cohortLabels = Object.freeze({ 'year-1': '大一', 'year-2': '大二', 'age-18-20': '18–20 岁' });
 const updateTimeFormat = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai',
@@ -18,22 +19,29 @@ const updateTimeFormat = new Intl.DateTimeFormat('zh-CN', {
 });
 const state = {
   library: new Map(),
-  queue: [],
-  cursor: 0,
+  history: [],
+  historyIndex: -1,
+  current: null,
   seen: new Set(),
 };
 
 let loadingLibrary = false;
+let lastLibraryCheck = 0;
+let libraryCheckFailed = false;
 let embedTimer;
 let toastTimer;
 let lastWheelAt = 0;
 let touchStart = null;
 
-try {
-  const saved = JSON.parse(localStorage.getItem(seenStorageKey));
-  if (Array.isArray(saved)) state.seen = new Set(saved);
-} catch {
-  // Viewing is available when browser storage is disabled.
+function readSeen() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(seenStorageKey));
+    if (Array.isArray(saved)) {
+      for (const key of saved) if (typeof key === 'string') state.seen.add(key);
+    }
+  } catch {
+    // Continue with the current tab's history when storage is unavailable.
+  }
 }
 
 function prepareVideo(video) {
@@ -67,13 +75,14 @@ function comparePriority(first, second) {
     || second.autoAddedAt - first.autoAddedAt;
 }
 
-function makeQueue(previousKey) {
-  const shuffled = shuffle(state.library.values()).sort((first, second) => (
-    Number(state.seen.has(first.key)) - Number(state.seen.has(second.key))
-    || comparePriority(first, second)
-  ));
-  if (shuffled.length > 1 && shuffled[0].key === previousKey) shuffled.push(shuffled.shift());
-  return shuffled;
+function unseenVideos() {
+  return [...state.library.values()].filter((video) => !state.seen.has(video.key));
+}
+
+function previousIndex() {
+  let index = state.historyIndex - 1;
+  while (index >= 0 && !state.library.has(state.history[index])) index--;
+  return index;
 }
 
 function showToast(message) {
@@ -94,17 +103,20 @@ function showPlayerMessage(message, { loading = false, fallback = '', retry = fa
 }
 
 function updateNavigation() {
-  const current = state.queue[state.cursor];
-  const count = state.library.size;
-  ui.feedCounter.textContent = count ? `第 ${(state.cursor % count) + 1} / ${count} 条` : '片库为空';
-  ui.prevBtn.disabled = state.cursor === 0;
-  ui.nextBtn.disabled = count === 0 || (count === 1 && state.library.has(current?.key));
+  const remaining = unseenVideos().length;
+  ui.feedCounter.textContent = `未看 ${remaining} 条`;
+  ui.prevBtn.disabled = previousIndex() < 0;
+  ui.nextBtn.disabled = remaining === 0;
+  ui.feedNotice.hidden = !state.current || remaining > 0;
+  ui.checkNewBtn.disabled = loadingLibrary;
+  const status = loadingLibrary ? '正在检查新片…'
+    : libraryCheckFailed ? '暂时无法检查新片。' : '已看完当前片库。';
+  if (ui.feedStatus.textContent !== status) ui.feedStatus.textContent = status;
 }
 
-function renderVideo() {
-  const video = state.queue[state.cursor];
-  if (!video) return;
-
+function renderVideo(video) {
+  state.current = video;
+  ui.captionBar.hidden = false;
   updateNavigation();
   ui.copyCurrentBtn.disabled = false;
   ui.openDouyinLink.href = video.url;
@@ -122,14 +134,6 @@ function renderVideo() {
   ui.captionFans.hidden = !showFans;
   ui.captionFans.textContent = showFans ? `粉丝 ${fans}` : '';
   ui.captionFans.classList.toggle('low', Boolean(video.under1k));
-
-  if (!state.seen.has(video.key) && state.seen.size >= state.library.size) state.seen.clear();
-  state.seen.add(video.key);
-  try {
-    localStorage.setItem(seenStorageKey, JSON.stringify([...state.seen]));
-  } catch {
-    // Viewing is available when browser storage is disabled.
-  }
 
   clearTimeout(embedTimer);
   ui.iframeMount.replaceChildren();
@@ -162,22 +166,42 @@ function renderVideo() {
   ui.iframeMount.append(iframe);
 }
 
-function move(direction) {
-  const current = state.queue[state.cursor];
-  if (!current) return;
-  let destination = state.cursor + direction;
-  if (destination < 0) return;
-  if (destination === state.queue.length) {
-    if (ui.nextBtn.disabled) return;
-    state.seen.clear();
-    state.queue.push(...makeQueue(current.key));
+async function playUnseen() {
+  function pickVideo() {
+    readSeen();
+    const [video] = shuffle(unseenVideos()).sort(comparePriority);
+    if (!video) return false;
+
+    state.seen.add(video.key);
+    try {
+      localStorage.setItem(seenStorageKey, JSON.stringify([...state.seen]));
+    } catch {
+      // Keep the session's history if persistent storage is unavailable.
+    }
+    state.historyIndex = state.history.push(video.key) - 1;
+    renderVideo(video);
+    return true;
   }
-  if (!state.library.has(current.key)) {
-    state.queue.splice(state.cursor, 1);
-    if (direction > 0) destination--;
+
+  // Serialize read/pick/write across tabs where Web Locks are available.
+  if (navigator.locks?.request) return navigator.locks.request(seenStorageKey, pickVideo);
+  return pickVideo();
+}
+
+async function move(direction) {
+  if (direction < 0) {
+    const index = previousIndex();
+    if (index >= 0) {
+      state.historyIndex = index;
+      renderVideo(state.library.get(state.history[index]));
+    }
+    return;
   }
-  state.cursor = destination;
-  renderVideo();
+
+  if (!await playUnseen()) {
+    updateNavigation();
+    if (Date.now() - lastLibraryCheck >= exhaustedRefreshInterval) void loadLibrary();
+  }
 }
 
 function updateLibraryTime(value) {
@@ -191,7 +215,7 @@ function updateLibraryTime(value) {
   ui.libraryUpdatedAt.hidden = false;
 }
 
-function applyLibrary(videos) {
+async function applyLibrary(videos) {
   const library = new Map();
   const hidden = new Set();
   for (const item of videos) {
@@ -202,39 +226,26 @@ function applyLibrary(videos) {
   }
   for (const key of hidden) library.delete(key);
 
-  const current = state.queue[state.cursor];
-  const additions = [...library.values()]
-    .filter((video) => video.key !== current?.key && !state.library.has(video.key) && !state.seen.has(video.key))
-    .sort(comparePriority);
+  readSeen();
+  const additions = [...library.values()].filter((video) => !state.library.has(video.key) && !state.seen.has(video.key));
   state.library = library;
-  state.seen = new Set([...state.seen].filter((key) => library.has(key)));
-
-  if (!current) {
-    if (!library.size) {
-      ui.feedCounter.textContent = '片库为空';
-      showPlayerMessage('暂时没有符合收录条件的视频。', { retry: true });
-      return;
+  if (!state.current) {
+    if (!await playUnseen()) {
+      const message = library.size ? '已看完当前片库。新片入库后会自动出现。'
+        : '暂时没有符合收录条件的视频。';
+      showPlayerMessage(message, { retry: true });
     }
-    if (state.seen.size === library.size) state.seen.clear();
-    state.queue = makeQueue();
-    state.cursor = 0;
-    renderVideo();
-    return;
+  } else if (additions.length) {
+    showToast(`新增 ${additions.length} 条，往下刷查看`);
   }
-
-  const keepAvailable = (items) => items.map((video) => library.get(video.key)).filter(Boolean);
-  const history = keepAvailable(state.queue.slice(0, state.cursor));
-  const upcoming = keepAvailable(state.queue.slice(state.cursor + 1));
-  state.queue = [...history, library.get(current.key) ?? current, ...additions, ...upcoming];
-  state.cursor = history.length;
-  updateNavigation();
-  if (additions.length) showToast(`片库新增 ${additions.length} 条`);
 }
 
 async function loadLibrary() {
   if (loadingLibrary) return;
   loadingLibrary = true;
-  if (!state.queue.length) {
+  lastLibraryCheck = Date.now();
+  updateNavigation();
+  if (!state.current) {
     showPlayerMessage('正在加载片库…', { loading: true });
     ui.feedCounter.textContent = '正在准备视频…';
   }
@@ -245,25 +256,29 @@ async function loadLibrary() {
     if (!response.ok) throw new Error('片库请求失败');
     const data = await response.json();
     if (!Array.isArray(data.videos)) throw new Error('片库格式无效');
-    applyLibrary(data.videos);
+    await applyLibrary(data.videos);
     updateLibraryTime(data.updatedAt);
+    libraryCheckFailed = false;
   } catch {
-    if (!state.queue.length) {
-      ui.feedCounter.textContent = '片库加载失败';
+    libraryCheckFailed = true;
+    if (!state.current) {
       showPlayerMessage('暂时无法加载片库，请重试。', { retry: true });
     }
   } finally {
     clearTimeout(timer);
     loadingLibrary = false;
+    updateNavigation();
+    if (libraryCheckFailed && !state.current) ui.feedCounter.textContent = '片库加载失败';
   }
 }
 
 ui.nextBtn.addEventListener('click', () => move(1));
 ui.prevBtn.addEventListener('click', () => move(-1));
 ui.retryButton.addEventListener('click', loadLibrary);
+ui.checkNewBtn.addEventListener('click', loadLibrary);
 
 ui.copyCurrentBtn.addEventListener('click', async () => {
-  const video = state.queue[state.cursor];
+  const video = state.current;
   if (!video) return;
   try {
     await navigator.clipboard.writeText(video.url);
@@ -309,9 +324,18 @@ ui.captionBar.addEventListener('touchend', (event) => {
 ui.captionBar.addEventListener('touchcancel', () => { touchStart = null; });
 
 function refreshVisibleLibrary() {
-  if (document.visibilityState === 'visible') void loadLibrary();
+  if (document.visibilityState !== 'visible') return;
+  const interval = unseenVideos().length ? refreshInterval : exhaustedRefreshInterval;
+  if (Date.now() - lastLibraryCheck >= interval) void loadLibrary();
 }
 
-document.addEventListener('visibilitychange', refreshVisibleLibrary);
-setInterval(refreshVisibleLibrary, refreshInterval);
+window.addEventListener('storage', (event) => {
+  if (event.key !== seenStorageKey) return;
+  readSeen();
+  if (state.current) updateNavigation();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - lastLibraryCheck >= 15000) void loadLibrary();
+});
+setInterval(refreshVisibleLibrary, exhaustedRefreshInterval);
 void loadLibrary();

@@ -261,6 +261,31 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-
   white-space: nowrap;
 }
 .mobile-hint { display: none; }
+.feed-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+  padding-top: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.feed-notice button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--glass-strong);
+  color: var(--cyan);
+  padding: 6px 9px;
+  font: inherit;
+  cursor: pointer;
+}
+.feed-notice button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
 
 /* Right-side Douyin Switcher Rail */
 .side-rail {
