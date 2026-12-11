@@ -215,9 +215,8 @@ class PublicBrowser:
                 shutil.rmtree(directory, ignore_errors=True)
 
 
-def _share_metadata(video_id):
-    # Read only the ordinary, public share page's original-work data, if served.
-    page = fetch(f"https://www.iesdouyin.com/share/video/{video_id}/")
+def _share_objects(url):
+    page = fetch(url)
     for match in re.finditer(r"window\._ROUTER_DATA\s*=\s*|<script[^>]*type=[\"']application/json[\"'][^>]*>\s*", page):
         try:
             obj, _ = json.JSONDecoder().raw_decode(page[match.end():].lstrip())
@@ -227,17 +226,41 @@ def _share_metadata(video_id):
         while stack:
             node = stack.pop()
             if isinstance(node, dict):
-                if str(node.get("aweme_id")) == video_id and isinstance(node.get("author"), dict):
-                    return node
+                yield node
                 stack.extend(node.values())
             elif isinstance(node, list):
                 stack.extend(node)
-    return {}
+
+
+def _share_metadata(video_id):
+    nodes = _share_objects(f"https://www.iesdouyin.com/share/video/{video_id}/")
+    return next((node for node in nodes if str(node.get("aweme_id")) == video_id
+                 and isinstance(node.get("author"), dict)), {})
+
+
+def _public_age(author):
+    for field in ("user_age", "age"):
+        value = author.get(field)
+        if type(value) is int and 1 <= value <= 105:
+            return value
+    return None
+
+
+def _live_profile_age(profile):
+    identifier = PROFILE.fullmatch(profile)[1]
+    try:
+        for node in _share_objects(f"https://www.iesdouyin.com/share/user/{identifier}/"):
+            if node.get("sec_uid") == identifier:
+                age = _public_age(node)
+                if age is not None:
+                    return age
+    except (ValueError, OSError):
+        pass
+    return None
 
 
 def _profile_age(profile, name):
-    # Only the platform's public profile header may supply a current adult flag.
-    # Birthdays or ages mentioned in works, captions and comments are excluded.
+    # The search index can corroborate adulthood but has no reliable crawl date.
     try:
         page = _pages("web_fetch_exa", {"urls": [profile], "maxCharacters": 1200}).get(profile, "")
     except (ValueError, OSError):
@@ -305,23 +328,32 @@ def _check(video_id, block, old, now, browser):
         return None, denied
     poi = metadata.get("poi_info") or embed.get("poi_info") or {}
     city = (poi.get("city_name") or poi.get("city")) if isinstance(poi, dict) else None
-    public_age = author.get("age")
+    unchanged = bool(old and _compact(caption) == _compact(old.get("title") or ""))
+    if unchanged and not profile and old.get("profileUrl") and PROFILE.fullmatch(old["profileUrl"]):
+        profile = old["profileUrl"]
+    public_age = _public_age(author)
+    if public_age is None and profile and (count is not None or old):
+        public_age = _live_profile_age(profile)
+    observed_profile_age = public_age
     attrs = _attributes(caption, published, public_age, city)
     if not attrs and not old and count is not None and profile and name and public_age is None:
         public_age = _profile_age(profile, name)
         attrs = _attributes(caption, published, public_age, city)
     if type(public_age) is int and 0 < public_age < 18:
-        return None, None
+        denied = set((old or {}).get("authorAliases", []))
+        if old:
+            denied.add(old["authorKey"])
+        if profile:
+            denied.add("profile:" + profile.rsplit("/", 1)[-1])
+        return None, denied
     # Keep a past editorial verification of the unchanged original and visibly
     # dated subscriber count if its public panel is unavailable on this check.
-    if old and _compact(caption) == _compact(old.get("title") or ""):
+    if unchanged:
         declared = _stated_age_range(normalize("NFKC", caption), published)
         if declared is not None and not 18 <= declared[0] <= declared[1] <= 105:
             return None, None
-        if not profile and old.get("profileUrl") and PROFILE.fullmatch(old["profileUrl"]):
-            profile = old["profileUrl"]
         student, young = attrs or (False, False)
-        prior_young = old.get("age18To20") is True and (declared is None or declared[0] <= 20)
+        prior_young = old.get("age18To20") is True and (declared is None or declared[1] <= 20)
         attrs = (student or old.get("student") is True, young or prior_young)
         if count is None:
             count, source, as_of = _count(old.get("followers")), old.get("followersSource"), old.get("followersAsOf")
@@ -349,6 +381,9 @@ def _check(video_id, block, old, now, browser):
         post["followersCheckedAt"] = observed_at
     if profile:
         post["profileUrl"] = profile
+    if observed_profile_age is not None:
+        post["profileAge18To20"] = 18 <= observed_profile_age <= 20
+        post["profileAgeCheckedAt"] = _stamp(now)
     aliases = set((old or {}).get("authorAliases", []))
     if key and post["authorKey"] != key:
         aliases.add(key)
@@ -434,6 +469,21 @@ def refresh_preferred(previous, now, links=None, *, campus_links=()):
             posts.append(merged)
     # A fresh account-level measurement also applies to that author's other
     # works, even if one of the original pages temporarily failed to load.
+    profile_ages = {}
+    for p in [*previous.get("posts", []), *posts]:
+        stamp = p.get("profileAgeCheckedAt")
+        if type(p.get("profileAge18To20")) is not bool or not isinstance(stamp, str):
+            continue
+        try:
+            observed = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        if stamp != _stamp(observed) or observed > now:
+            continue
+        key = identity.get(p["authorKey"], p["authorKey"])
+        # On a tie prefer the outside-range observation conservatively.
+        age = (stamp, not p["profileAge18To20"])
+        profile_ages[key] = max(profile_ages.get(key, age), age)
     latest = {}
     for p in posts:
         if p.get("followersSource") != "official" or not p.get("followersAsOf"):
@@ -441,6 +491,12 @@ def refresh_preferred(previous, now, links=None, *, campus_links=()):
         observation = (p["followersAsOf"], p.get("followersCheckedAt", ""), p["followers"])
         latest[p["authorKey"]] = max(latest.get(p["authorKey"], observation), observation)
     for p in posts:
+        if p["authorKey"] in profile_ages:
+            p["profileAgeCheckedAt"], outside_range = profile_ages[p["authorKey"]]
+            p["profileAge18To20"] = not outside_range
+        else:
+            p.pop("profileAge18To20", None)
+            p.pop("profileAgeCheckedAt", None)
         if p["authorKey"] in latest:
             p["followersAsOf"], observed_at, p["followers"] = latest[p["authorKey"]]
             if observed_at:

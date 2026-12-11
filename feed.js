@@ -87,6 +87,16 @@ function validAuthorKey(key) {
   return typeof key === 'string' && /^(?:profile:[\w-]{1,200}|work:\d{19})$/.test(key);
 }
 
+function profileAgeMatch(post) {
+  const stamp = post.profileAgeCheckedAt;
+  if (typeof post.profileAge18To20 !== 'boolean' || typeof stamp !== 'string'
+      || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)) return null;
+  const instant = Date.parse(stamp);
+  if (!Number.isFinite(instant) || instant > Date.now()
+      || new Date(instant).toISOString().replace('.000Z', 'Z') !== stamp) return null;
+  return post.profileAge18To20;
+}
+
 function preparePreferredPost(post) {
   if (typeof post?.id !== 'string' || !/^\d{19}$/.test(post.id) || !validAuthorKey(post.authorKey)
       || !Number.isInteger(post.followers) || post.followers < 0 || post.followers >= 5000
@@ -134,8 +144,11 @@ function shuffle(items) {
 
 function comparePriority(first, second) {
   if (preferredFeed) {
-    return Number(second.age18To20Female) + Number(second.student === true)
-      - Number(first.age18To20Female) - Number(first.student === true);
+    const firstProfileAge = profileAgeMatch(first);
+    const secondProfileAge = profileAgeMatch(second);
+    const firstScore = Number(firstProfileAge ?? first.age18To20Female) + Number(first.student === true);
+    const secondScore = Number(secondProfileAge ?? second.age18To20Female) + Number(second.student === true);
+    return secondScore - firstScore || Number(secondProfileAge === true) - Number(firstProfileAge === true);
   }
   return Number(Boolean(second.pinned)) - Number(Boolean(first.pinned))
     || second.autoAddedAt - first.autoAddedAt;
@@ -229,7 +242,16 @@ function updateCaption(video) {
   ui.captionTag.textContent = tag || '';
   ui.captionTag.hidden = !tag;
   ui.captionAgeLabel.hidden = video.age18To20Female !== true;
-  if (preferredFeed) ui.captionAgeLabel.textContent = '发布时 18–20 岁';
+  if (preferredFeed) {
+    const sources = [];
+    if (profileAgeMatch(video) === true) {
+      const date = new Date(video.profileAgeCheckedAt).toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
+      sources.push('主页核对时 18–20 岁 · ' + date);
+    }
+    if (video.age18To20Female) sources.push('发布时 18–20 岁');
+    ui.captionAgeLabel.textContent = sources.join(' · ');
+    ui.captionAgeLabel.hidden = sources.length === 0;
+  }
   const author = video.author === '@抖音女大博主' ? '作者待核实' : video.author;
   ui.captionAuthor.textContent = needsReview ? '' : [author, video.duration].filter(Boolean).join(' · ');
   updateProfileLink(video.profileUrl);
