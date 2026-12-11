@@ -183,6 +183,18 @@ class PublicBrowser:
         self.workers = BoundedSemaphore(2)
         self.lock = Lock()
         self.budget = {True: 4, False: 6}
+        self.profile_locks = {}
+        self.profile_results = {}
+
+    def profile(self, url):
+        if not PROFILE.fullmatch(url):
+            return None, None
+        with self.lock:
+            lock = self.profile_locks.setdefault(url, Lock())
+        with lock:
+            if url not in self.profile_results:
+                self.profile_results[url] = _live_profile(url)
+            return self.profile_results[url]
 
     def panel(self, video_id, caption, known):
         if not self.binary or not self.node:
@@ -215,27 +227,28 @@ class PublicBrowser:
                 shutil.rmtree(directory, ignore_errors=True)
 
 
-def _share_objects(url):
+def _share_roots(url):
     page = fetch(url)
     for match in re.finditer(r"window\._ROUTER_DATA\s*=\s*|<script[^>]*type=[\"']application/json[\"'][^>]*>\s*", page):
         try:
             obj, _ = json.JSONDecoder().raw_decode(page[match.end():].lstrip())
         except ValueError:
             continue
-        stack = [obj]
-        while stack:
-            node = stack.pop()
-            if isinstance(node, dict):
-                yield node
-                stack.extend(node.values())
-            elif isinstance(node, list):
-                stack.extend(node)
+        yield obj
 
 
 def _share_metadata(video_id):
-    nodes = _share_objects(f"https://www.iesdouyin.com/share/video/{video_id}/")
-    return next((node for node in nodes if str(node.get("aweme_id")) == video_id
-                 and isinstance(node.get("author"), dict)), {})
+    for root in _share_roots(f"https://www.iesdouyin.com/share/video/{video_id}/"):
+        stack = [root]
+        while stack:
+            node = stack.pop()
+            if isinstance(node, dict):
+                if str(node.get("aweme_id")) == video_id and isinstance(node.get("author"), dict):
+                    return node
+                stack.extend(node.values())
+            elif isinstance(node, list):
+                stack.extend(node)
+    return {}
 
 
 def _public_age(author):
@@ -246,17 +259,33 @@ def _public_age(author):
     return None
 
 
-def _live_profile_age(profile):
+def _live_profile(profile):
     identifier = PROFILE.fullmatch(profile)[1]
+    ages, counts = set(), set()
     try:
-        for node in _share_objects(f"https://www.iesdouyin.com/share/user/{identifier}/"):
-            if node.get("sec_uid") == identifier:
-                age = _public_age(node)
-                if age is not None:
-                    return age
+        for root in _share_roots(f"https://www.iesdouyin.com/share/user/{identifier}/"):
+            stack = [("", root)]
+            while stack:
+                key, node = stack.pop()
+                if not isinstance(node, dict) or "aweme_id" in node:
+                    continue
+                if node.get("sec_uid") == identifier:
+                    age, count = _public_age(node), _count(node.get("follower_count"))
+                    if age is not None:
+                        ages.add(age)
+                    if count is not None:
+                        counts.add(count)
+                # Homepage recommendations and individual work cards are not an
+                # independent confirmation of the profile's own follower total.
+                for field in ("loaderData", "data", "user", "userInfo", "user_info", "profile",
+                              "userInfoRes", "user_detail", "userDetail", "userData"):
+                    if isinstance(node.get(field), dict):
+                        stack.append((field, node[field]))
+                if key == "loaderData":
+                    stack.extend((k, v) for k, v in node.items() if k.startswith(("user_(", "user/")))
     except (ValueError, OSError):
         pass
-    return None
+    return (ages.pop() if len(ages) == 1 else None, counts.pop() if len(counts) == 1 else None)
 
 
 def _profile_age(profile, name):
@@ -295,6 +324,7 @@ def _check(video_id, block, old, now, browser):
     profile = original_profile(metadata) or original_profile(embed)
     name = author.get("nickname")
     count = _count(author.get("follower_count"))
+    saw_zero = count == 0
     published = _published(block, metadata)
     if count is None or not profile:
         panel = browser.panel(video_id, caption, bool(old))
@@ -303,6 +333,7 @@ def _check(video_id, block, old, now, browser):
             if (not profile or panel_profile == profile) and (not name or panel_name == name):
                 name, count, profile = panel_name, panel_count, panel_profile
                 published = panel_date or published
+                saw_zero |= count == 0
     if old and old["authorKey"].startswith("profile:") and profile:
         if old["authorKey"] != "profile:" + profile.rsplit("/", 1)[-1]:
             return None, None
@@ -315,10 +346,25 @@ def _check(video_id, block, old, now, browser):
         indexed_count = None
     if old and old.get("author") and indexed_name != old["author"] and not (profile and profile == indexed_profile):
         indexed_count = None
+    if indexed_count == 0 and (not name or indexed_name == name):
+        saw_zero = True
+        profile = profile or indexed_profile
     keep_official = old and old.get("followersSource") == "official" and indexed_count is not None and indexed_count < CAP
     if count is None and indexed_count is not None and not keep_official and (not name or indexed_name == name):
         count, name, source = indexed_count, indexed_name, "indexed"
         profile = profile or indexed_profile
+    unchanged = bool(old and _compact(caption) == _compact(old.get("title") or ""))
+    if unchanged and not profile and old.get("profileUrl") and PROFILE.fullmatch(old["profileUrl"]):
+        profile = old["profileUrl"]
+    from_profile = False
+    public_age = _public_age(author)
+    if saw_zero and (count is None or count < CAP):
+        age, count = browser.profile(profile) if profile else (None, None)
+        public_age = age if age is not None else public_age
+        from_profile = count is not None
+        source = "official"
+        observed_at = _stamp(now) if from_profile else None
+        as_of = now.astimezone(CHINA).date().isoformat() if from_profile else None
     if count is not None and count >= CAP:
         denied = set((old or {}).get("authorAliases", []))
         if old:
@@ -328,12 +374,8 @@ def _check(video_id, block, old, now, browser):
         return None, denied
     poi = metadata.get("poi_info") or embed.get("poi_info") or {}
     city = (poi.get("city_name") or poi.get("city")) if isinstance(poi, dict) else None
-    unchanged = bool(old and _compact(caption) == _compact(old.get("title") or ""))
-    if unchanged and not profile and old.get("profileUrl") and PROFILE.fullmatch(old["profileUrl"]):
-        profile = old["profileUrl"]
-    public_age = _public_age(author)
-    if public_age is None and profile and (count is not None or old):
-        public_age = _live_profile_age(profile)
+    if public_age is None and profile and not saw_zero and (count is not None or old):
+        public_age, _ = browser.profile(profile)
     observed_profile_age = public_age
     attrs = _attributes(caption, published, public_age, city)
     if not attrs and not old and count is not None and profile and name and public_age is None:
@@ -358,8 +400,9 @@ def _check(video_id, block, old, now, browser):
         if count is None:
             count, source, as_of = _count(old.get("followers")), old.get("followersSource"), old.get("followersAsOf")
             observed_at = old.get("followersCheckedAt")
+            from_profile = old.get("followersFromProfile") is True
         name = name or old.get("author")
-    if count is None or count >= CAP or attrs is None:
+    if count is None or count >= CAP or (count == 0 and not from_profile) or attrs is None:
         return None, None
     if not profile and name and not old:
         # A nickname alone cannot identify an author. Require both the original
@@ -379,6 +422,8 @@ def _check(video_id, block, old, now, browser):
         post["followersAsOf"] = as_of
     if observed_at:
         post["followersCheckedAt"] = observed_at
+    if from_profile:
+        post["followersFromProfile"] = True
     if profile:
         post["profileUrl"] = profile
     if observed_profile_age is not None:
@@ -488,7 +533,10 @@ def refresh_preferred(previous, now, links=None, *, campus_links=()):
     for p in posts:
         if p.get("followersSource") != "official" or not p.get("followersAsOf"):
             continue
-        observation = (p["followersAsOf"], p.get("followersCheckedAt", ""), p["followers"])
+        confirmed = p.get("followersFromProfile") is True
+        if p["followers"] == 0 and not confirmed:
+            continue
+        observation = (p["followersAsOf"], p.get("followersCheckedAt", ""), confirmed, p["followers"])
         latest[p["authorKey"]] = max(latest.get(p["authorKey"], observation), observation)
     for p in posts:
         if p["authorKey"] in profile_ages:
@@ -498,8 +546,13 @@ def refresh_preferred(previous, now, links=None, *, campus_links=()):
             p.pop("profileAge18To20", None)
             p.pop("profileAgeCheckedAt", None)
         if p["authorKey"] in latest:
-            p["followersAsOf"], observed_at, p["followers"] = latest[p["authorKey"]]
+            p["followersAsOf"], observed_at, confirmed, p["followers"] = latest[p["authorKey"]]
+            if confirmed:
+                p["followersFromProfile"] = True
+            else:
+                p.pop("followersFromProfile", None)
             if observed_at:
                 p["followersCheckedAt"] = observed_at
             p["followersSource"] = "official"
+    posts = [p for p in posts if p["followers"] != 0 or p.get("followersFromProfile") is True]
     return {"checkedAt": _stamp(now), "posts": sorted(posts, key=lambda p: p["id"], reverse=True)}
