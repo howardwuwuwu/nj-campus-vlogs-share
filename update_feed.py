@@ -5,11 +5,13 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from cohort import is_age_18_to_20_female
+from update_dating import refresh_dating
 
 
 LIBRARY = Path(__file__).with_name('videos.json')
@@ -185,6 +187,12 @@ def campus_label(title):
     return None
 
 
+def write_library(library):
+    pending = LIBRARY.with_suffix('.json.tmp')
+    pending.write_text(json.dumps(library, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    pending.replace(LIBRARY)
+
+
 def update_library(now, links):
     library = json.loads(LIBRARY.read_text(encoding='utf-8'))
     videos = library.get('videos')
@@ -221,14 +229,44 @@ def update_library(now, links):
             post['addedAt'] = stamp
         library['videos'] = new + videos
         library['updatedAt'] = stamp
-        pending = LIBRARY.with_suffix('.json.tmp')
-        pending.write_text(json.dumps(library, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-        pending.replace(LIBRARY)
+        write_library(library)
     print(f'New candidates: {len(candidates)}. Checked: {checked}. Added: {len(new)}.')
+
+
+def run_updates(now, links):
+    if links:
+        # The existing manual video_links input imports campus videos.
+        update_library(now, links)
+        return
+
+    original = json.loads(LIBRARY.read_text(encoding='utf-8'))
+    if not isinstance(original.get('videos'), list):
+        raise ValueError('videos.json must contain a campus library')
+    failures = []
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        dating = pool.submit(refresh_dating, original.get('dating', {}), now)
+        try:
+            update_library(now, [])
+        except (OSError, RuntimeError, ValueError) as error:
+            failures.append('Campus library: ' + str(error))
+        try:
+            refreshed = dating.result()
+        except (OSError, RuntimeError, ValueError) as error:
+            failures.append('Dating posts: ' + str(error))
+        else:
+            # Only this thread writes, preserving any newly discovered campus posts.
+            current = json.loads(LIBRARY.read_text(encoding='utf-8'))
+            current['dating'] = refreshed
+            write_library(current)
+            print(f"Dating posts after verification: {len(refreshed['posts'])}.")
+    if len(failures) == 2:
+        raise RuntimeError(' | '.join(failures))
+    for message in failures:
+        print('::warning::' + message, file=sys.stderr)
 
 
 if __name__ == '__main__':
     try:
-        update_library(datetime.now(timezone.utc), os.environ.get('VIDEO_LINKS', '').split())
+        run_updates(datetime.now(timezone.utc), os.environ.get('VIDEO_LINKS', '').split())
     except (OSError, ValueError, RuntimeError) as error:
         sys.exit(str(error))

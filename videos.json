@@ -282,5 +282,9 @@
       "age18To20Female": true
     }
   ],
-  "updatedAt": "2026-12-11T04:23:13Z"
+  "updatedAt": "2026-12-11T04:23:13Z",
+  "dating": {
+    "checkedAt": "2026-12-11T07:47:19Z",
+    "posts": []
+  }
 }

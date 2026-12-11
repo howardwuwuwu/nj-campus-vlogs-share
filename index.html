@@ -3,15 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>南京高校校园日常 · 在线直刷</title>
+  <title>南京同城 · 找对象</title>
   <link rel="preconnect" href="https://open.douyin.com" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=1bd88d8e">
-  <script src="./feed.js?v=fb004c90" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=4a66cd79">
+  <script src="./feed.js?v=3b115c6e" defer></script>
 </head>
 <body>
-  <div class="app-shell">
+  <div id="datingPage" class="dating-page">
+    <header class="dating-header">
+      <span class="dating-brand">南京同城</span>
+      <a class="campus-shortcut" href="?view=campus">看校园日常 ↗</a>
+    </header>
+    <main class="dating-main">
+      <h1>在南京找对象</h1>
+      <p class="dating-intro">筛选本人在抖音公开发布的征友作品。遇到想认识的人，点开抖音原作，再点作者头像，就能进主页查看私信入口。</p>
+      <section class="criteria" aria-label="征友作品筛选">
+        <fieldset>
+          <legend>你想认识谁？</legend>
+          <div class="group-choices">
+            <label><input type="radio" name="audience" value="preferred" checked><span>大学生或 18–20 岁女生</span></label>
+            <label><input type="radio" name="audience" value="student"><span>大学生</span></label>
+            <label><input type="radio" name="audience" value="young"><span>18–20 岁女生</span></label>
+            <label><input type="radio" name="audience" value="all"><span>全部成年人</span></label>
+          </div>
+        </fieldset>
+        <div class="refinements">
+          <label for="datingPeriod">发布时间
+            <select id="datingPeriod">
+              <option value="180">近半年</option>
+              <option value="30">近 30 天</option>
+              <option value="7">近 7 天</option>
+            </select>
+          </label>
+          <label class="unopened"><input id="hideOpened" type="checkbox" checked> 隐藏我点开过的作品</label>
+        </div>
+      </section>
+      <section class="matches" aria-labelledby="matchesHeading">
+        <div class="results-head">
+          <h2 id="matchesHeading">公开征友作品</h2>
+          <small id="datingChecked"></small>
+        </div>
+        <div id="datingStatus" role="status">正在读取作品…</div>
+        <ul id="datingResults" class="dating-results"></ul>
+        <button id="retryDating" type="button" hidden>重新加载</button>
+      </section>
+      <details id="campusShelf" class="campus-alternative">
+        <summary id="campusShelfTitle">浏览南京校园作品</summary>
+        <p>这里展示校园生活作品，征友意愿未知。可点开抖音原作了解作者。</p>
+        <ul id="campusWorks" class="campus-works"></ul>
+        <a id="campusBrowse" href="?view=campus">进入校园播放器 ↗</a>
+      </details>
+      <section class="douyin-search" aria-labelledby="douyinHeading">
+        <h2 id="douyinHeading">在抖音继续找</h2>
+        <p>用所选人群搜索南京征友作品。抖音结果按关键词匹配，年龄、地点和征友意愿以本人原帖为准。</p>
+        <div id="douyinSearchLinks" class="outbound-links">
+          <a href="https://www.douyin.com/search/南京%20大学生%20本人征友?type=video" target="_blank" rel="noopener noreferrer">搜大学生征友 ↗</a>
+          <a href="https://www.douyin.com/search/南京%2018岁%20女生%20想脱单?type=video" target="_blank" rel="noopener noreferrer">搜 18 岁女生征友 ↗</a>
+        </div>
+      </section>
+      <noscript><p>启用 JavaScript 可在站内筛选，也可直接使用上方抖音搜索。</p></noscript>
+    </main>
+  </div>
+  <div id="campusPage" class="app-shell" hidden>
     <header class="top-bar">
       <div class="brand-pill">
+        <a class="return-dating" href="./">← 同城筛选</a>
         <span class="brand-dot" aria-hidden="true"></span>
         <span class="brand-title">南京高校校园日常</span>
         <span id="feedCounter" class="feed-counter">正在准备视频…</span>

@@ -469,3 +469,78 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-
 @media (max-width: 700px) {
   .toast { top: calc(118px + env(safe-area-inset-top, 0px)); }
 }
+
+/* The directory scrolls independently of the full-screen campus player. */
+.dating-page {
+  --ink: #172e26;
+  --subtle: #50635a;
+  --rule: #d8e1d7;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: #f6f8f2;
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  line-height: 1.55;
+}
+.dating-header, .dating-main { width: min(100% - 40px, 790px); margin-inline: auto; }
+.dating-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding-block: 18px; border-bottom: 1px solid var(--rule);
+}
+.dating-brand { font-size: 1rem; font-weight: 750; }
+.campus-shortcut, .dating-page small { color: var(--subtle); font-size: .83rem; }
+.campus-shortcut, .return-dating { text-underline-offset: .2em; }
+.dating-main { padding-block: clamp(28px, 6vh, 64px) max(48px, env(safe-area-inset-bottom)); }
+.dating-main h1 { font-size: clamp(2.2rem, 7vw, 3.7rem); letter-spacing: -.045em; line-height: 1.12; }
+.dating-intro { max-width: 38em; margin-block: 14px 28px; color: var(--subtle); }
+.criteria, .douyin-search { padding: clamp(16px, 3vw, 26px); border-radius: 16px; }
+.criteria { border: 1px solid var(--rule); background: #fff; }
+.criteria fieldset { min-width: 0; border: 0; }
+.criteria legend, .dating-main h2 { font-weight: 700; font-size: 1.13rem; }
+.group-choices, .outbound-links, .dating-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.group-choices { margin-top: 13px; }
+.group-choices label { position: relative; cursor: pointer; }
+.group-choices input { position: absolute; opacity: 0; }
+.group-choices span, .outbound-links a, .dating-actions a, #retryDating {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 42px;
+  padding: 8px 15px; border: 1px solid #c7d3c9; border-radius: 9px;
+  background: #fff; color: var(--ink); font: inherit; font-size: .9rem; text-decoration: none;
+}
+.group-choices span:hover, .outbound-links a:hover, .dating-actions a:hover { border-color: #255742; }
+.group-choices input:checked + span { background: #214d3b; border-color: #214d3b; color: white; }
+.group-choices input:focus-visible + span, .dating-page :is(a,input,select,button):focus-visible {
+  outline: 3px solid #438564; outline-offset: 3px;
+}
+.refinements { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 18px; }
+.refinements label { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--subtle); }
+.refinements select { font: inherit; padding: 6px 8px; color: var(--ink); background: white; border: 1px solid var(--rule); border-radius: 6px; }
+.unopened input { width: 17px; height: 17px; accent-color: #214d3b; }
+.matches { padding: 26px 0; }
+.results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+#datingStatus, .douyin-search p { color: var(--subtle); font-size: .93rem; }
+.dating-results { list-style: none; }
+.dating-results li { border-bottom: 1px solid var(--rule); padding: 14px 0; display: grid; gap: 8px; }
+.dating-results li strong { font-size: 1rem; }
+.dating-results li p { color: var(--subtle); font-size: .86rem; }
+#retryDating { cursor: pointer; margin-top: 12px; }
+.douyin-search { background: #e7efe3; }
+.douyin-search p { margin: 5px 0 15px; max-width: 42em; }
+.return-dating { color: var(--cyan); white-space: nowrap; font-size: .8rem; }
+@media (max-width: 500px) {
+  .dating-header, .dating-main { width: calc(100% - 28px); }
+  .dating-header { padding-block: 12px; }
+  .dating-intro { margin-block: 10px 20px; }
+  .group-choices { display: grid; grid-template-columns: auto auto; }
+  .group-choices span { width: 100%; padding-inline: 7px; }
+}
+
+
+.campus-alternative { margin-bottom: 22px; border-block: 1px solid var(--rule); padding: 14px 0; }
+.campus-alternative summary { color: var(--ink); font-weight: 650; cursor: pointer; }
+.campus-alternative p { margin: 8px 0; color: var(--subtle); font-size: .85rem; }
+.campus-works { max-height: 19rem; overflow: auto; overscroll-behavior: contain; list-style: none; }
+.campus-works li + li { border-top: 1px solid var(--rule); }
+.campus-alternative a { color: var(--ink); text-underline-offset: .2em; }
+.campus-works a { display: block; padding: 10px 4px; overflow-wrap: anywhere; }
+#campusBrowse { display: inline-block; margin-top: 10px; }

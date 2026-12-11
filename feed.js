@@ -370,78 +370,265 @@ async function loadLibrary() {
   }
 }
 
-ui.nextBtn.addEventListener('click', () => move(1));
-ui.prevBtn.addEventListener('click', () => move(-1));
-ui.allVideosBtn.addEventListener('click', () => selectFilter(false));
-ui.ageVideosBtn.addEventListener('click', () => selectFilter(true));
-ui.retryButton.addEventListener('click', loadLibrary);
-ui.checkNewBtn.addEventListener('click', loadLibrary);
-ui.replayStartBtn.addEventListener('click', startReplay);
-ui.replayToggleBtn.addEventListener('click', () => {
-  if (!state.replaying) return startReplay();
-  stopReplay();
-  updateNavigation();
-});
+function startCampusPage() {
+  ui.nextBtn.addEventListener('click', () => move(1));
+  ui.prevBtn.addEventListener('click', () => move(-1));
+  ui.allVideosBtn.addEventListener('click', () => selectFilter(false));
+  ui.ageVideosBtn.addEventListener('click', () => selectFilter(true));
+  ui.retryButton.addEventListener('click', loadLibrary);
+  ui.checkNewBtn.addEventListener('click', loadLibrary);
+  ui.replayStartBtn.addEventListener('click', startReplay);
+  ui.replayToggleBtn.addEventListener('click', () => {
+    if (!state.replaying) return startReplay();
+    stopReplay();
+    updateNavigation();
+  });
 
-ui.copyCurrentBtn.addEventListener('click', async () => {
-  const video = state.current;
-  if (!video) return;
-  try {
-    await navigator.clipboard.writeText(video.url);
-    showToast('视频链接已复制');
-  } catch {
-    showToast('复制失败，可打开原片后复制链接');
+  ui.copyCurrentBtn.addEventListener('click', async () => {
+    const video = state.current;
+    if (!video) return;
+    try {
+      await navigator.clipboard.writeText(video.url);
+      showToast('视频链接已复制');
+    } catch {
+      showToast('复制失败，可打开原片后复制链接');
+    }
+  });
+
+  window.addEventListener('wheel', (event) => {
+    if (event.ctrlKey || Math.abs(event.deltaY) < 28 || Date.now() - lastWheelAt < 520) return;
+    lastWheelAt = Date.now();
+    move(Math.sign(event.deltaY));
+  }, { passive: true });
+
+  window.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+    if (['ArrowDown', 'PageDown', 'j', 'J'].includes(event.key)) {
+      event.preventDefault();
+      move(1);
+    } else if (['ArrowUp', 'PageUp', 'k', 'K'].includes(event.key)) {
+      event.preventDefault();
+      move(-1);
+    }
+  });
+
+  ui.captionBar.addEventListener('touchstart', (event) => {
+    const touch = event.touches.length === 1 && event.touches[0];
+    touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }, { passive: true });
+
+  ui.captionBar.addEventListener('touchend', (event) => {
+    if (!touchStart) return;
+    const start = touchStart;
+    touchStart = null;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    const vertical = start.y - touch.clientY;
+    const horizontal = Math.abs(start.x - touch.clientX);
+    if (Math.abs(vertical) > 42 && Math.abs(vertical) > horizontal * 1.2) move(Math.sign(vertical));
+  }, { passive: true });
+
+  ui.captionBar.addEventListener('touchcancel', () => { touchStart = null; });
+
+  function refreshVisibleLibrary() {
+    if (document.visibilityState !== 'visible') return;
+    const interval = unseenVideos().length ? refreshInterval : exhaustedRefreshInterval;
+    if (Date.now() - lastLibraryCheck >= interval) void loadLibrary();
   }
-});
 
-window.addEventListener('wheel', (event) => {
-  if (event.ctrlKey || Math.abs(event.deltaY) < 28 || Date.now() - lastWheelAt < 520) return;
-  lastWheelAt = Date.now();
-  move(Math.sign(event.deltaY));
-}, { passive: true });
-
-window.addEventListener('keydown', (event) => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
-  if (['ArrowDown', 'PageDown', 'j', 'J'].includes(event.key)) {
-    event.preventDefault();
-    move(1);
-  } else if (['ArrowUp', 'PageUp', 'k', 'K'].includes(event.key)) {
-    event.preventDefault();
-    move(-1);
-  }
-});
-
-ui.captionBar.addEventListener('touchstart', (event) => {
-  const touch = event.touches.length === 1 && event.touches[0];
-  touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
-}, { passive: true });
-
-ui.captionBar.addEventListener('touchend', (event) => {
-  if (!touchStart) return;
-  const start = touchStart;
-  touchStart = null;
-  const touch = event.changedTouches[0];
-  if (!touch) return;
-  const vertical = start.y - touch.clientY;
-  const horizontal = Math.abs(start.x - touch.clientX);
-  if (Math.abs(vertical) > 42 && Math.abs(vertical) > horizontal * 1.2) move(Math.sign(vertical));
-}, { passive: true });
-
-ui.captionBar.addEventListener('touchcancel', () => { touchStart = null; });
-
-function refreshVisibleLibrary() {
-  if (document.visibilityState !== 'visible') return;
-  const interval = unseenVideos().length ? refreshInterval : exhaustedRefreshInterval;
-  if (Date.now() - lastLibraryCheck >= interval) void loadLibrary();
+  window.addEventListener('storage', (event) => {
+    if (event.key !== seenStorageKey) return;
+    readSeen();
+    if (state.current) updateNavigation();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastLibraryCheck >= 15000) void loadLibrary();
+  });
+  setInterval(refreshVisibleLibrary, exhaustedRefreshInterval);
+  void loadLibrary();
 }
 
-window.addEventListener('storage', (event) => {
-  if (event.key !== seenStorageKey) return;
-  readSeen();
-  if (state.current) updateNavigation();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && Date.now() - lastLibraryCheck >= 15000) void loadLibrary();
-});
-setInterval(refreshVisibleLibrary, exhaustedRefreshInterval);
-void loadLibrary();
+function startDatingPage() {
+  const openedKey = 'nj-dating-opened-v1';
+  const groups = document.querySelectorAll('input[name="audience"]');
+  let posts = [];
+  let checkedAt;
+  let campusWorks;
+  let phase = 'loading';
+  let opened = new Set();
+  let loading = false;
+  let lastRequest = 0;
+
+  function readOpened() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(openedKey));
+      if (Array.isArray(stored)) stored.forEach(id => opened.add(id));
+    } catch { /* Keep this tab's choices when storage is unavailable. */ }
+  }
+
+  function markOpened(id) {
+    readOpened();
+    opened.add(id);
+    try { localStorage.setItem(openedKey, JSON.stringify([...opened])); }
+    catch { /* Browsing still works without persistence. */ }
+    render();
+  }
+
+  function externalLink(url, label) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = label + ' ↗';
+    return link;
+  }
+
+  function searchLinks(group) {
+    const queries = [];
+    if (group === 'all') queries.push(['南京 同城 本人 找对象', '搜南京同城征友']);
+    if (group === 'preferred' || group === 'student') {
+      queries.push(['南京 大学生 本人 想脱单', '搜大学生征友']);
+    }
+    if (group === 'preferred' || group === 'young') {
+      for (const age of [18, 19, 20]) {
+        queries.push([`南京 ${age}岁 女生 本人 找对象`, `搜 ${age} 岁女生征友`]);
+      }
+    }
+    ui.douyinSearchLinks.replaceChildren(...queries.map(([query, label]) =>
+      externalLink('https://www.douyin.com/search/' + encodeURIComponent(query) + '?type=video', label)));
+  }
+
+  function resultRow(post) {
+    const item = document.createElement('li');
+    const heading = document.createElement('strong');
+    const tags = ['南京'];
+    if (post.student === true) tags.push('大学生');
+    if (post.woman18To20 === true) tags.push('18–20 岁女生');
+    heading.textContent = tags.join(' · ') + ' · ' + (post.interest || '本人征友');
+    const details = document.createElement('p');
+    details.textContent = `发布于 ${post.publishedAt} · 年龄、身份以发布时自述为准` +
+      (opened.has(post.id) ? ' · 已点开' : '');
+    const links = document.createElement('div');
+    links.className = 'dating-actions';
+    links.append(externalLink('https://www.douyin.com/video/' + post.id, '看抖音原作'));
+    if (/^https:\/\/www\.douyin\.com\/user\/[\w-]+$/.test(post.profileUrl || '')) {
+      links.append(externalLink(post.profileUrl, '去作者主页'));
+    }
+    for (const link of links.children) {
+      link.addEventListener('click', () => setTimeout(() => markOpened(post.id), 0));
+      link.addEventListener('auxclick', event => {
+        if (event.button === 1) setTimeout(() => markOpened(post.id), 0);
+      });
+    }
+    item.append(heading, details, links);
+    return item;
+  }
+
+  function render() {
+    const group = document.querySelector('input[name="audience"]:checked').value;
+    searchLinks(group);
+    const young = group === 'young';
+    ui.campusBrowse.href = young ? '?view=campus&group=young' : '?view=campus';
+    const works = campusWorks?.filter(post => !young || post.age18To20Female === true);
+    ui.campusShelfTitle.textContent = (young ? '浏览 18–20 岁女生的校园作品' : '浏览南京校园作品') +
+      (works ? '（' + works.length + ' 条）' : '');
+    if (ui.campusShelf.open) {
+      ui.campusWorks.replaceChildren(...(works || []).map(post => {
+        const li = document.createElement('li');
+        li.append(externalLink(post.url, post.title || '在抖音看原作'));
+        return li;
+      }));
+    }
+    ui.retryDating.hidden = phase !== 'error';
+    ui.datingChecked.textContent = Number.isFinite(Date.parse(checkedAt))
+      ? '上次检索 ' + updateTimeFormat.format(new Date(checkedAt)) : '';
+    if (phase !== 'ready') {
+      ui.datingStatus.textContent = phase === 'error'
+        ? '作品列表暂时无法加载。可以重试，或直接去抖音搜索。' : '正在读取作品…';
+      ui.datingResults.replaceChildren();
+      return;
+    }
+    const today = Date.parse(new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date()) + 'T00:00:00Z');
+    const after = today - (Number(ui.datingPeriod.value) - 1) * 86400000;
+    const selected = posts.filter(post => {
+      const date = Date.parse(post.publishedAt + 'T00:00:00Z');
+      if (!(date >= after && date <= today)) return false;
+      if (group === 'student') return post.student === true;
+      if (group === 'young') return post.woman18To20 === true;
+      if (group === 'preferred') return post.student === true || post.woman18To20 === true;
+      return true;
+    });
+    const visible = selected.filter(post => !ui.hideOpened.checked || !opened.has(post.id));
+    const hidden = selected.length - visible.length;
+    if (visible.length) {
+      ui.datingStatus.textContent = `${visible.length} 条符合条件` + (hidden ? ` · 已隐藏 ${hidden} 条点开过的作品` : '');
+    } else if (hidden) {
+      ui.datingStatus.textContent = `符合条件的 ${hidden} 条作品你都点开过了。取消“隐藏我点开过的作品”即可回看。`;
+    } else {
+      ui.datingStatus.textContent = '站内暂时没有符合所选条件的征友作品。可以调整筛选，或用下面的入口去抖音找。';
+    }
+    ui.datingResults.replaceChildren(...visible.map(resultRow));
+  }
+
+  async function load() {
+    if (loading) return;
+    loading = true;
+    lastRequest = Date.now();
+    if (phase === 'error') { phase = 'loading'; render(); }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), feedTimeout);
+    try {
+      const res = await fetch('./videos.json', {cache: 'no-cache', signal: controller.signal});
+      if (!res.ok) throw new Error('Could not load directory');
+      const {dating, videos} = await res.json();
+      if (Array.isArray(videos)) {
+        campusWorks = videos.map(prepareVideo).filter(video => video && video.review !== 'hidden' && video.embedId);
+      }
+      if (!Array.isArray(dating?.posts)) throw new Error('Invalid directory');
+      const unique = new Map();
+      for (const post of dating.posts) {
+        if (/^\d{19}$/.test(post?.id) && /^\d{4}-\d{2}-\d{2}$/.test(post.publishedAt)) {
+          unique.set(post.id, post);
+        }
+      }
+      posts = [...unique.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id.localeCompare(a.id));
+      checkedAt = dating.checkedAt;
+      phase = 'ready';
+    } catch {
+      phase = 'error';
+    } finally {
+      clearTimeout(timer);
+      loading = false;
+      render();
+    }
+  }
+
+  for (const input of [...groups, ui.datingPeriod, ui.hideOpened]) input.addEventListener('change', render);
+  ui.campusShelf.addEventListener('toggle', render);
+  ui.retryDating.addEventListener('click', load);
+  window.addEventListener('storage', event => {
+    if (event.key === openedKey) { readOpened(); render(); }
+  });
+  function refreshIfDue() {
+    if (document.visibilityState === 'visible' && Date.now() - lastRequest >= exhaustedRefreshInterval) void load();
+  }
+  document.addEventListener('visibilitychange', refreshIfDue);
+  setInterval(refreshIfDue, exhaustedRefreshInterval);
+  readOpened();
+  render();
+  void load();
+}
+
+if (new URLSearchParams(location.search).get('view') === 'campus') {
+  ui.campusPage.hidden = false;
+  ui.datingPage.hidden = true;
+  document.title = '南京高校校园日常';
+  state.ageOnly = new URLSearchParams(location.search).get('group') === 'young';
+  ui.allVideosBtn.setAttribute('aria-pressed', String(!state.ageOnly));
+  ui.ageVideosBtn.setAttribute('aria-pressed', String(state.ageOnly));
+  startCampusPage();
+} else {
+  startDatingPage();
+}
