@@ -288,8 +288,22 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-11T08:34:47Z",
+    "checkedAt": "2026-12-11T19:28:56Z",
     "posts": [
+      {
+        "id": "7716034861610522954",
+        "title": "07女大🎒Vlog：淡淡的周末日记📔#大学生日常生活vlog #大学生周末vlog #南京铁道职业技术学院",
+        "authorKey": "profile:MS4wLjABAAAAkruhFWHEFOd_2HngmvA1OrDgtV1FXtHr5vtRSysTyk3_5ZJqikqNXUreiZn2UmuH",
+        "author": "Wen",
+        "followers": 294,
+        "followersSource": "official",
+        "student": true,
+        "age18To20": true,
+        "addedAt": "2026-12-11T19:28:56Z",
+        "followersAsOf": "2026-12-12",
+        "followersCheckedAt": "2026-12-11T19:28:56Z",
+        "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAkruhFWHEFOd_2HngmvA1OrDgtV1FXtHr5vtRSysTyk3_5ZJqikqNXUreiZn2UmuH"
+      },
       {
         "id": "7706737135785777000",
         "title": "vlog|06女大学生第一次拍vlog 记录高能量充实的天#vlog#校园vlog #女大学生 #南京 #上学日记",
@@ -357,6 +371,22 @@
           "work:7680977770360409398"
         ],
         "followersCheckedAt": "2026-12-11T08:34:47Z"
+      },
+      {
+        "id": "7646423552018679202",
+        "title": "分享一下平平无奇的一天吧 #南京大学 #女大学生 #07 #vlog日常 #热门",
+        "authorKey": "profile:MS4wLjABAAAAHjCe4JMlbVQDV_s-1JVMhDwCw2pC9-1BgLeWRgKiM7x2FDPViBd3Wt4y5Lq9bxim",
+        "author": "朝阳路橙子",
+        "followers": 2441,
+        "followersSource": "official",
+        "student": true,
+        "age18To20": false,
+        "addedAt": "2026-12-11T19:28:56Z",
+        "followersAsOf": "2026-12-12",
+        "followersCheckedAt": "2026-12-11T19:28:56Z",
+        "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAHjCe4JMlbVQDV_s-1JVMhDwCw2pC9-1BgLeWRgKiM7x2FDPViBd3Wt4y5Lq9bxim",
+        "profileAge18To20": true,
+        "profileAgeCheckedAt": "2026-12-11T19:28:56Z"
       }
     ]
   }
