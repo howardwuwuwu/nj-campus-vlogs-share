@@ -288,7 +288,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-11T08:31:30Z",
+    "checkedAt": "2026-12-11T08:34:47Z",
     "posts": [
       {
         "id": "7706737135785777000",
@@ -299,11 +299,13 @@
         "followersSource": "official",
         "student": true,
         "age18To20": true,
+        "addedAt": "2026-12-11T08:34:47Z",
+        "followersAsOf": "2026-12-11",
+        "followersCheckedAt": "2026-12-11T08:34:47Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAjCjg5ty5Q878PYiEqvXFVOBVvH9tGRGQaK3UNCjX5ugHEBH_95xfFspYxJ1VVzvA",
         "authorAliases": [
           "work:7706737135785777000"
-        ],
-        "followersAsOf": "2026-12-11"
+        ]
       },
       {
         "id": "7680977770360409398",
@@ -314,26 +316,30 @@
         "followersSource": "official",
         "student": true,
         "age18To20": true,
+        "addedAt": "2026-12-11T08:34:47Z",
+        "followersAsOf": "2026-12-11",
+        "followersCheckedAt": "2026-12-11T08:34:47Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA_kbX_2tHm483UxFJRzSDCyN_aIoy8XolGYBhhxHmAr_fPyJz-XhIWYKhUeqzNmr2",
         "authorAliases": [
           "work:7680977770360409398"
-        ],
-        "followersAsOf": "2026-12-11"
+        ]
       },
       {
         "id": "7680386419486969126",
-        "title": "「南大Vlog」如果生活有旁白 欢迎收看南京大学07年新闻传播专业女生上午参观产业园下午上课的一天#雨天 #vlog日常 #ootd穿搭 #南大 #新传",
+        "title": "「南大Vlog」如果生活有旁白 欢迎收看南京大学07年新闻传播专业女生上午参观产业园下午上课的一天#雨天 #vlog日常 #ootd穿搭  #南大 #新传",
         "authorKey": "profile:MS4wLjABAAAA_kbX_2tHm483UxFJRzSDCyN_aIoy8XolGYBhhxHmAr_fPyJz-XhIWYKhUeqzNmr2",
         "author": "月落茜纱",
         "followers": 3841,
         "followersSource": "official",
         "student": true,
         "age18To20": true,
+        "addedAt": "2026-12-11T08:34:47Z",
+        "followersAsOf": "2026-12-11",
+        "followersCheckedAt": "2026-12-11T08:34:47Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA_kbX_2tHm483UxFJRzSDCyN_aIoy8XolGYBhhxHmAr_fPyJz-XhIWYKhUeqzNmr2",
         "authorAliases": [
           "work:7680977770360409398"
-        ],
-        "followersAsOf": "2026-12-11"
+        ]
       },
       {
         "id": "7679460466090986802",
@@ -344,11 +350,13 @@
         "followersSource": "official",
         "student": true,
         "age18To20": true,
+        "addedAt": "2026-12-11T08:34:47Z",
+        "followersAsOf": "2026-12-11",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA_kbX_2tHm483UxFJRzSDCyN_aIoy8XolGYBhhxHmAr_fPyJz-XhIWYKhUeqzNmr2",
         "authorAliases": [
           "work:7680977770360409398"
         ],
-        "followersAsOf": "2026-12-11"
+        "followersCheckedAt": "2026-12-11T08:34:47Z"
       }
     ]
   }
