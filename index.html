@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>南京同城 · 找对象</title>
+  <title>南京同城 · 偏好推荐</title>
   <link rel="preconnect" href="https://open.douyin.com" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=4a66cd79">
-  <script src="./feed.js?v=3b115c6e" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=68b85359">
+  <script src="./feed.js?v=a2e3e1fe" defer></script>
 </head>
 <body>
-  <div id="datingPage" class="dating-page">
+  <div id="datingPage" class="dating-page" hidden>
     <header class="dating-header">
       <span class="dating-brand">南京同城</span>
-      <a class="campus-shortcut" href="?view=campus">看校园日常 ↗</a>
+      <a class="campus-shortcut" href="./">回到偏好推荐</a>
     </header>
     <main class="dating-main">
       <h1>在南京找对象</h1>
@@ -67,16 +67,23 @@
   <div id="campusPage" class="app-shell" hidden>
     <header class="top-bar">
       <div class="brand-pill">
-        <a class="return-dating" href="./">← 同城筛选</a>
+        <a class="return-dating" href="./">← 偏好推荐</a>
         <span class="brand-dot" aria-hidden="true"></span>
-        <span class="brand-title">南京高校校园日常</span>
-        <span id="feedCounter" class="feed-counter">正在准备视频…</span>
+        <span id="playerBrand" class="brand-title">南京同城推荐</span>
+        <span id="feedCounter" class="feed-counter" role="status">正在准备视频…</span>
       </div>
-      <div class="filter-row">
+      <div id="campusFilters" class="filter-row" hidden>
         <div class="feed-filters" role="group" aria-label="视频筛选">
           <button id="allVideosBtn" type="button" aria-pressed="true">全部视频</button>
           <button id="ageVideosBtn" type="button" aria-pressed="false">18–20 岁女生</button>
         </div>
+      </div>
+      <div id="preferredControls" class="preferred-controls" hidden>
+        <span class="preferred-rule">南京女生 · 粉丝低于 5,000 <span>大学生、18–20 岁优先</span></span>
+        <nav aria-label="其他浏览入口">
+          <a href="?view=campus">校园片库</a>
+          <a href="?view=dating">公开征友</a>
+        </nav>
       </div>
       <time id="libraryUpdatedAt" class="library-updated" hidden></time>
     </header>
@@ -104,7 +111,10 @@
           </div>
           <div id="captionTitle" class="caption-title" aria-live="polite"></div>
           <div class="caption-sub">
-            <span id="captionAuthor" class="caption-author"></span>
+            <span class="caption-owner">
+              <span id="captionAuthor" class="caption-author"></span>
+              <a id="preferredProfile" class="author-profile" target="_blank" rel="noopener noreferrer" hidden>抖音主页 ↗</a>
+            </span>
             <span class="caption-instructions">
               <span>点画面播放</span>
               <span class="desktop-hint">按 ↑↓ 或右侧按钮切换</span>
@@ -141,6 +151,7 @@
       </a>
     </nav>
   </div>
+  <noscript><p class="script-required">启用 JavaScript 即可按作者去重浏览视频。</p></noscript>
   <div id="toast" class="toast" role="status"></div>
 </body>
 </html>

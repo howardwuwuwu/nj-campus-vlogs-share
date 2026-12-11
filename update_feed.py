@@ -234,32 +234,37 @@ def update_library(now, links):
 
 
 def run_updates(now, links):
-    if links:
-        # The existing manual video_links input imports campus videos.
-        update_library(now, links)
-        return
+    from update_preferred import refresh_preferred
 
     original = json.loads(LIBRARY.read_text(encoding='utf-8'))
     if not isinstance(original.get('videos'), list):
         raise ValueError('videos.json must contain a campus library')
     failures = []
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        dating = pool.submit(refresh_dating, original.get('dating', {}), now)
+    refreshed_sections = {}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        campus_links = [video['url'] for video in original['videos']
+                        if video.get('review') != 'hidden' and douyin_id(video.get('url'))]
+        jobs = {'preferred': pool.submit(refresh_preferred, original.get('preferred', {}),
+                                         now, links or None, campus_links=campus_links)}
+        if not links:
+            jobs['dating'] = pool.submit(refresh_dating, original.get('dating', {}), now)
         try:
-            update_library(now, [])
+            update_library(now, links)
         except (OSError, RuntimeError, ValueError) as error:
             failures.append('Campus library: ' + str(error))
-        try:
-            refreshed = dating.result()
-        except (OSError, RuntimeError, ValueError) as error:
-            failures.append('Dating posts: ' + str(error))
-        else:
-            # Only this thread writes, preserving any newly discovered campus posts.
-            current = json.loads(LIBRARY.read_text(encoding='utf-8'))
-            current['dating'] = refreshed
-            write_library(current)
-            print(f"Dating posts after verification: {len(refreshed['posts'])}.")
-    if len(failures) == 2:
+        for section, job in jobs.items():
+            try:
+                refreshed_sections[section] = job.result()
+            except (OSError, RuntimeError, ValueError) as error:
+                failures.append(f'{section}: {error}')
+    if refreshed_sections:
+        # Merge after the campus updater has completed its own write.
+        current = json.loads(LIBRARY.read_text(encoding='utf-8'))
+        current.update(refreshed_sections)
+        write_library(current)
+        for section, refreshed in refreshed_sections.items():
+            print(f"{section}: {len(refreshed['posts'])} works after verification.")
+    if len(failures) == 1 + len(jobs):
         raise RuntimeError(' | '.join(failures))
     for message in failures:
         print('::warning::' + message, file=sys.stderr)

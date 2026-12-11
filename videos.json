@@ -286,5 +286,70 @@
   "dating": {
     "checkedAt": "2026-12-11T07:47:19Z",
     "posts": []
+  },
+  "preferred": {
+    "checkedAt": "2026-12-11T08:31:30Z",
+    "posts": [
+      {
+        "id": "7706737135785777000",
+        "title": "vlog|06女大学生第一次拍vlog 记录高能量充实的天#vlog#校园vlog #女大学生 #南京 #上学日记",
+        "authorKey": "profile:MS4wLjABAAAAjCjg5ty5Q878PYiEqvXFVOBVvH9tGRGQaK3UNCjX5ugHEBH_95xfFspYxJ1VVzvA",
+        "author": "..小困包ღ",
+        "followers": 518,
+        "followersSource": "official",
+        "student": true,
+        "age18To20": true,
+        "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAjCjg5ty5Q878PYiEqvXFVOBVvH9tGRGQaK3UNCjX5ugHEBH_95xfFspYxJ1VVzvA",
+        "authorAliases": [
+          "work:7706737135785777000"
+        ],
+        "followersAsOf": "2026-12-11"
+      },
+      {
+        "id": "7680977770360409398",
+        "title": "欢迎收看南京大学07年新传女生的一天 #南京大学 #ootd穿搭 #女大 #vlog日常 #新传",
+        "authorKey": "profile:MS4wLjABAAAA_kbX_2tHm483UxFJRzSDCyN_aIoy8XolGYBhhxHmAr_fPyJz-XhIWYKhUeqzNmr2",
+        "author": "月落茜纱",
+        "followers": 3841,
+        "followersSource": "official",
+        "student": true,
+        "age18To20": true,
+        "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA_kbX_2tHm483UxFJRzSDCyN_aIoy8XolGYBhhxHmAr_fPyJz-XhIWYKhUeqzNmr2",
+        "authorAliases": [
+          "work:7680977770360409398"
+        ],
+        "followersAsOf": "2026-12-11"
+      },
+      {
+        "id": "7680386419486969126",
+        "title": "「南大Vlog」如果生活有旁白 欢迎收看南京大学07年新闻传播专业女生上午参观产业园下午上课的一天#雨天 #vlog日常 #ootd穿搭 #南大 #新传",
+        "authorKey": "profile:MS4wLjABAAAA_kbX_2tHm483UxFJRzSDCyN_aIoy8XolGYBhhxHmAr_fPyJz-XhIWYKhUeqzNmr2",
+        "author": "月落茜纱",
+        "followers": 3841,
+        "followersSource": "official",
+        "student": true,
+        "age18To20": true,
+        "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA_kbX_2tHm483UxFJRzSDCyN_aIoy8XolGYBhhxHmAr_fPyJz-XhIWYKhUeqzNmr2",
+        "authorAliases": [
+          "work:7680977770360409398"
+        ],
+        "followersAsOf": "2026-12-11"
+      },
+      {
+        "id": "7679460466090986802",
+        "title": "南大大二新闻传播专业女生VLOG #南京大学 #我的大学生活 #南大 #vlog #ootd穿搭",
+        "authorKey": "profile:MS4wLjABAAAA_kbX_2tHm483UxFJRzSDCyN_aIoy8XolGYBhhxHmAr_fPyJz-XhIWYKhUeqzNmr2",
+        "author": "月落茜纱",
+        "followers": 3841,
+        "followersSource": "official",
+        "student": true,
+        "age18To20": true,
+        "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA_kbX_2tHm483UxFJRzSDCyN_aIoy8XolGYBhhxHmAr_fPyJz-XhIWYKhUeqzNmr2",
+        "authorAliases": [
+          "work:7680977770360409398"
+        ],
+        "followersAsOf": "2026-12-11"
+      }
+    ]
   }
 }

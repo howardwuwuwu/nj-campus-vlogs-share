@@ -3,7 +3,11 @@
 const ui = Object.fromEntries(
   Array.from(document.querySelectorAll('[id]'), (element) => [element.id, element]),
 );
+const viewName = new URLSearchParams(location.search).get('view');
+const pageView = ['campus', 'dating'].includes(viewName) ? viewName : 'preferred';
+const preferredFeed = pageView === 'preferred';
 const seenStorageKey = 'nj-campus-vlogs-pages-seen-v1';
+const seenAuthorsKey = 'nj-campus-vlogs-seen-authors-v1';
 const playerReadyTimeout = 12000;
 const feedTimeout = 12000;
 const refreshInterval = 5 * 60 * 1000;
@@ -22,6 +26,7 @@ const state = {
   historyIndex: -1,
   current: null,
   seen: new Set(),
+  seenAuthors: new Set(),
   ageOnly: false,
   replaying: false,
   replayQueue: [],
@@ -34,16 +39,32 @@ let embedTimer;
 let toastTimer;
 let lastWheelAt = 0;
 let touchStart = null;
+let authorDatabase;
+let pendingSelection = Promise.resolve();
 
-function readSeen() {
+function readHistory(storageName, key, target) {
   try {
-    const saved = JSON.parse(localStorage.getItem(seenStorageKey));
+    const saved = JSON.parse(window[storageName].getItem(key));
     if (Array.isArray(saved)) {
-      for (const key of saved) if (typeof key === 'string') state.seen.add(key);
+      for (const value of saved) if (typeof value === 'string') target.add(value);
     }
   } catch {
     // Continue with the current tab's history when storage is unavailable.
   }
+}
+
+function readSeen() {
+  readHistory('localStorage', seenStorageKey, state.seen);
+  if (preferredFeed) {
+    readHistory('localStorage', 'nj-dating-opened-v1', state.seen);
+    readHistory('localStorage', seenAuthorsKey, state.seenAuthors);
+    readHistory('sessionStorage', seenAuthorsKey, state.seenAuthors);
+  }
+}
+
+function saveHistory(storageName, key, values) {
+  try { window[storageName].setItem(key, JSON.stringify([...values])); }
+  catch { /* Keep the in-memory record if storage is unavailable. */ }
 }
 
 function prepareVideo(video) {
@@ -62,6 +83,46 @@ function prepareVideo(video) {
   }
 }
 
+function validAuthorKey(key) {
+  return typeof key === 'string' && /^(?:profile:[\w-]{1,200}|work:\d{19})$/.test(key);
+}
+
+function preparePreferredPost(post) {
+  if (typeof post?.id !== 'string' || !/^\d{19}$/.test(post.id) || !validAuthorKey(post.authorKey)
+      || !Number.isInteger(post.followers) || post.followers < 0 || post.followers >= 5000
+      || !['archive', 'indexed', 'official'].includes(post.followersSource)) return null;
+  const aliases = Array.isArray(post.authorAliases) ? post.authorAliases.filter(validAuthorKey) : [];
+  return {
+    ...post, key: post.id, embedId: post.id, url: 'https://www.douyin.com/video/' + post.id,
+    age18To20Female: post.age18To20 === true,
+    identities: [post.authorKey, 'work:' + post.id, ...aliases],
+  };
+}
+
+// Keep every known work/profile alias when a creator's identifier is upgraded.
+function groupByAuthor(library) {
+  const byIdentity = new Map();
+  for (const video of library.values()) {
+    const existing = new Set(video.identities.map(key => byIdentity.get(key)).filter(Boolean));
+    const group = existing.values().next().value || new Set();
+    for (const previous of existing) {
+      if (previous !== group) for (const key of previous) group.add(key);
+    }
+    for (const key of video.identities) group.add(key);
+    for (const key of group) byIdentity.set(key, group);
+  }
+  for (const video of library.values()) video.authorGroup = byIdentity.get(video.authorKey);
+}
+
+function migrateAuthorHistory() {
+  for (const group of new Set([...state.library.values()].map(video => video.authorGroup))) {
+    if ([...group].some(key => state.seenAuthors.has(key)
+        || (key.startsWith('work:') && state.seen.has(key.slice(5))))) {
+      for (const key of group) state.seenAuthors.add(key);
+    }
+  }
+}
+
 function shuffle(items) {
   const copy = [...items];
   for (let index = copy.length - 1; index > 0; index--) {
@@ -72,6 +133,10 @@ function shuffle(items) {
 }
 
 function comparePriority(first, second) {
+  if (preferredFeed) {
+    return Number(second.age18To20Female) + Number(second.student === true)
+      - Number(first.age18To20Female) - Number(first.student === true);
+  }
   return Number(Boolean(second.pinned)) - Number(Boolean(first.pinned))
     || second.autoAddedAt - first.autoAddedAt;
 }
@@ -85,6 +150,15 @@ function selectedVideos() {
 }
 
 function unseenVideos() {
+  if (preferredFeed) {
+    const representatives = new Map();
+    for (const video of selectedVideos()) {
+      if (state.seenAuthors.has(video.authorKey)) continue;
+      const other = representatives.get(video.authorGroup);
+      if (!other || comparePriority(video, other) < 0) representatives.set(video.authorGroup, video);
+    }
+    return [...representatives.values()];
+  }
   return selectedVideos().filter((video) => !state.seen.has(video.key));
 }
 
@@ -115,12 +189,13 @@ function showPlayerMessage(message, { loading = false, fallback = '', retry = fa
 
 function updateNavigation() {
   const available = selectedVideos();
-  const remaining = available.filter((video) => !state.seen.has(video.key)).length;
-  const canReplay = available.length > 0;
+  const remaining = unseenVideos().length;
+  const canReplay = !preferredFeed && available.length > 0;
   const replayOnly = state.replaying && remaining === 0;
   const singleReplay = replayOnly && available.length === 1;
-  const nextLabel = singleReplay ? '重播' : '下一条';
-  ui.feedCounter.textContent = `${state.replaying ? '回看中 · ' : ''}未看 ${remaining} 条`;
+  const nextLabel = preferredFeed ? '下一位' : singleReplay ? '重播' : '下一条';
+  ui.feedCounter.textContent = preferredFeed ? `还有 ${remaining} 位未看作者`
+    : `${state.replaying ? '回看中 · ' : ''}未看 ${remaining} 条`;
   ui.prevBtn.disabled = previousIndex() < 0;
   ui.nextBtn.disabled = remaining === 0 && !(state.replaying && canReplay);
   ui.nextBtn.setAttribute('aria-label', nextLabel);
@@ -132,9 +207,46 @@ function updateNavigation() {
   ui.replayToggleBtn.textContent = state.replaying ? '退出回看' : '回看已有视频';
   const status = loadingLibrary ? '正在检查新片…'
     : libraryCheckFailed ? '暂时无法检查新片。'
+      : preferredFeed ? '符合偏好的作者都看过了。有新作者时可继续刷。'
       : state.replaying ? (remaining > 0 ? '有新片，下一条优先播放。' : '正在回看已有视频。')
         : state.ageOnly ? '已看完这个分类。' : '已看完当前片库。';
   if (ui.feedStatus.textContent !== status) ui.feedStatus.textContent = status;
+}
+
+function updateProfileLink(url) {
+  const valid = preferredFeed && typeof url === 'string'
+    && /^https:\/\/www\.douyin\.com\/user\/[A-Za-z0-9_-]{8,160}\/?$/.test(url);
+  ui.preferredProfile.hidden = !valid;
+  if (valid) ui.preferredProfile.href = url;
+  else ui.preferredProfile.removeAttribute('href');
+}
+
+function updateCaption(video) {
+  const needsReview = video.review === 'metadata';
+  ui.captionTitle.textContent = needsReview ? '片名待核对' : video.title || '校园日常 Vlog';
+  const tag = preferredFeed ? (video.student ? '南京 · 大学生' : '南京')
+    : needsReview ? '视频信息以抖音原片为准' : video.tag;
+  ui.captionTag.textContent = tag || '';
+  ui.captionTag.hidden = !tag;
+  ui.captionAgeLabel.hidden = video.age18To20Female !== true;
+  if (preferredFeed) ui.captionAgeLabel.textContent = '发布时 18–20 岁';
+  const author = video.author === '@抖音女大博主' ? '作者待核实' : video.author;
+  ui.captionAuthor.textContent = needsReview ? '' : [author, video.duration].filter(Boolean).join(' · ');
+  updateProfileLink(video.profileUrl);
+  if (preferredFeed) {
+    const date = typeof video.followersAsOf === 'string'
+      ? video.followersAsOf.match(/^\d{4}-\d{2}-\d{2}/)?.[0] : '';
+    const source = { archive: '片库记录', indexed: '公开页面记录', official: '抖音页面记录' }[video.followersSource];
+    ui.captionFans.hidden = false;
+    ui.captionFans.textContent = `粉丝 ${video.followers.toLocaleString('zh-CN')} · ${source}${date ? ' ' + date : '（日期未知）'}`;
+    ui.captionFans.classList.toggle('low', video.followers < 1000);
+    return;
+  }
+  const fans = String(video.fans ?? '').trim();
+  const showFans = !needsReview && /\d/.test(fans);
+  ui.captionFans.hidden = !showFans;
+  ui.captionFans.textContent = showFans ? `粉丝 ${fans}` : '';
+  ui.captionFans.classList.toggle('low', Boolean(video.under1k));
 }
 
 function renderVideo(video) {
@@ -144,21 +256,7 @@ function renderVideo(video) {
   ui.copyCurrentBtn.disabled = false;
   ui.openDouyinLink.href = video.url;
   ui.openDouyinLink.removeAttribute('aria-disabled');
-
-  const needsReview = video.review === 'metadata';
-  ui.captionTitle.textContent = needsReview ? '片名待核对' : video.title || '校园日常 Vlog';
-  const tag = needsReview ? '视频信息以抖音原片为准' : video.tag;
-  ui.captionTag.textContent = tag || '';
-  ui.captionTag.hidden = !tag;
-  ui.captionAgeLabel.hidden = video.age18To20Female !== true;
-  const author = video.author === '@抖音女大博主' ? '作者待核实' : video.author;
-  ui.captionAuthor.textContent = needsReview ? '' : [author, video.duration].filter(Boolean).join(' · ');
-  const fans = String(video.fans ?? '').trim();
-  const showFans = !needsReview && /\d/.test(fans);
-  ui.captionFans.hidden = !showFans;
-  ui.captionFans.textContent = showFans ? `粉丝 ${fans}` : '';
-  ui.captionFans.classList.toggle('low', Boolean(video.under1k));
-
+  updateCaption(video);
   clearTimeout(embedTimer);
   ui.iframeMount.replaceChildren();
   if (!video.embedId) {
@@ -213,27 +311,76 @@ function playReplay() {
   return Boolean(video);
 }
 
-async function playUnseen(whenIdle = false) {
-  function pickVideo() {
-    if (whenIdle && state.current) return false;
-    readSeen();
-    const [video] = shuffle(unseenVideos()).sort(comparePriority);
-    if (!video) return false;
+function chooseUnseen(whenIdle) {
+  if (whenIdle && state.current) return null;
+  readSeen();
+  if (preferredFeed) migrateAuthorHistory();
+  return shuffle(unseenVideos()).sort(comparePriority)[0];
+}
 
-    state.seen.add(video.key);
+// A read/write transaction reserves a creator atomically on browsers without
+// Web Locks and preserves receipts if the localStorage quota becomes unavailable.
+function openAuthorDatabase() {
+  if (authorDatabase) return authorDatabase;
+  authorDatabase = new Promise(resolve => {
     try {
-      localStorage.setItem(seenStorageKey, JSON.stringify([...state.seen]));
+      const request = window.indexedDB.open(seenAuthorsKey, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('seen');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = request.onblocked = () => resolve(null);
     } catch {
-      // Keep the session's history if persistent storage is unavailable.
+      resolve(null);
     }
+  });
+  return authorDatabase;
+}
+
+async function claimPreferred(whenIdle) {
+  const database = await openAuthorDatabase();
+  if (!database) return chooseUnseen(whenIdle);
+  try {
+    return await new Promise((resolve, reject) => {
+      const transaction = database.transaction('seen', 'readwrite');
+      const store = transaction.objectStore('seen');
+      const request = store.getAllKeys();
+      let selected;
+      request.onsuccess = () => {
+        const persisted = new Set(request.result);
+        for (const key of persisted) state.seenAuthors.add(key);
+        selected = chooseUnseen(whenIdle);
+        const receipts = new Set(state.seenAuthors);
+        if (selected) for (const key of selected.authorGroup) receipts.add(key);
+        for (const key of receipts) if (!persisted.has(key)) store.put(1, key);
+      };
+      transaction.oncomplete = () => resolve(selected);
+      transaction.onabort = transaction.onerror = () => reject(transaction.error);
+    });
+  } catch {
+    return chooseUnseen(whenIdle);
+  }
+}
+
+async function playUnseen(whenIdle = false) {
+  async function pickVideo() {
+    const video = preferredFeed ? await claimPreferred(whenIdle) : chooseUnseen(whenIdle);
+    if (preferredFeed) {
+      if (video) for (const key of video.authorGroup) state.seenAuthors.add(key);
+      saveHistory('localStorage', seenAuthorsKey, state.seenAuthors);
+      saveHistory('sessionStorage', seenAuthorsKey, state.seenAuthors);
+    }
+    if (!video) return false;
+    state.seen.add(video.key);
+    saveHistory('localStorage', seenStorageKey, state.seen);
     stopReplay();
     addToHistory(video);
     return true;
   }
 
-  // Serialize read/pick/write across tabs where Web Locks are available.
+  // Coordinate campus and preferred views because they share the played-video ledger.
   if (navigator.locks?.request) return navigator.locks.request(seenStorageKey, pickVideo);
-  return pickVideo();
+  const selection = pendingSelection.then(pickVideo);
+  pendingSelection = selection.catch(() => {});
+  return selection;
 }
 
 async function move(direction) {
@@ -253,12 +400,20 @@ async function move(direction) {
 }
 
 async function startReplay() {
-  if (!selectedVideos().length) return;
+  if (preferredFeed || !selectedVideos().length) return;
   state.replaying = true;
   await move(1);
 }
 
 function showEmptySelection() {
+  if (preferredFeed) {
+    const authorCount = new Set([...state.library.values()].map(video => video.authorGroup)).size;
+    const message = authorCount
+      ? `片库里符合偏好的 ${authorCount} 位作者，你都刷过了。新作者入库后会自动出现。`
+      : '暂时没有符合偏好的新作者。可以稍后检查更新。';
+    showPlayerMessage(message, { retry: true });
+    return;
+  }
   const canReplay = selectedVideos().length > 0;
   let message;
   if (canReplay) {
@@ -278,6 +433,7 @@ function clearCurrentVideo() {
   ui.copyCurrentBtn.disabled = true;
   ui.openDouyinLink.removeAttribute('href');
   ui.openDouyinLink.setAttribute('aria-disabled', 'true');
+  updateProfileLink(null);
 }
 
 async function selectFilter(ageOnly) {
@@ -310,7 +466,7 @@ async function applyLibrary(videos) {
   const library = new Map();
   const hidden = new Set();
   for (const item of videos) {
-    const video = prepareVideo(item);
+    const video = preferredFeed ? preparePreferredPost(item) : prepareVideo(item);
     if (!video) continue;
     if (video.review === 'hidden') hidden.add(video.key);
     else if (!library.has(video.key)) library.set(video.key, video);
@@ -318,20 +474,26 @@ async function applyLibrary(videos) {
   for (const key of hidden) library.delete(key);
 
   readSeen();
+  const previousAuthors = preferredFeed ? new Set([...state.library.values()].map(video => video.authorKey)) : null;
+  if (preferredFeed) groupByAuthor(library);
   const additions = [...library.values()].filter((video) => matchesFilter(video)
     && !state.library.has(video.key) && !state.seen.has(video.key));
   state.library = library;
+  if (preferredFeed) migrateAuthorHistory();
   const updated = state.current && library.get(state.current.key);
-  if (state.current && state.ageOnly && !matchesFilter(updated)) {
+  if (state.current && (preferredFeed || state.ageOnly) && !matchesFilter(updated)) {
     stopReplay();
     clearCurrentVideo();
   } else if (updated) {
     state.current = updated;
-    ui.captionAgeLabel.hidden = updated.age18To20Female !== true;
+    updateCaption(updated);
   }
   if (!state.current) {
     await playUnseen(true);
     if (!state.current) showEmptySelection();
+  } else if (preferredFeed) {
+    const fresh = unseenVideos().filter(video => !previousAuthors.has(video.authorKey));
+    if (fresh.length) showToast(`新增 ${fresh.length} 位未看作者`);
   } else if (additions.length) {
     showToast(`新增 ${additions.length} 条，往下刷查看`);
   }
@@ -343,7 +505,7 @@ async function loadLibrary() {
   lastLibraryCheck = Date.now();
   updateNavigation();
   if (!state.current) {
-    const canReplay = selectedVideos().length > 0;
+    const canReplay = !preferredFeed && selectedVideos().length > 0;
     showPlayerMessage(canReplay ? '正在检查新片…' : '正在加载片库…', { loading: true, replay: canReplay });
     if (!canReplay) ui.feedCounter.textContent = '正在准备视频…';
   }
@@ -353,14 +515,15 @@ async function loadLibrary() {
     const response = await fetch('./videos.json', { cache: 'no-cache', signal: controller.signal });
     if (!response.ok) throw new Error('片库请求失败');
     const data = await response.json();
-    if (!Array.isArray(data.videos)) throw new Error('片库格式无效');
-    await applyLibrary(data.videos);
-    updateLibraryTime(data.updatedAt);
+    const videos = preferredFeed ? data.preferred?.posts : data.videos;
+    if (!Array.isArray(videos)) throw new Error('片库格式无效');
+    await applyLibrary(videos);
+    updateLibraryTime(preferredFeed ? data.preferred.checkedAt : data.updatedAt);
     libraryCheckFailed = false;
   } catch {
     libraryCheckFailed = true;
     if (!state.current) {
-      showPlayerMessage('暂时无法加载片库，请重试。', { retry: true, replay: selectedVideos().length > 0 });
+      showPlayerMessage('暂时无法加载片库，请重试。', { retry: true, replay: !preferredFeed && selectedVideos().length > 0 });
     }
   } finally {
     clearTimeout(timer);
@@ -437,9 +600,10 @@ function startCampusPage() {
   }
 
   window.addEventListener('storage', (event) => {
-    if (event.key !== seenStorageKey) return;
+    if (event.key !== seenStorageKey && !(preferredFeed && event.key === seenAuthorsKey)) return;
     readSeen();
-    if (state.current) updateNavigation();
+    if (preferredFeed) migrateAuthorHistory();
+    updateNavigation();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && Date.now() - lastLibraryCheck >= 15000) void loadLibrary();
@@ -621,14 +785,19 @@ function startDatingPage() {
   void load();
 }
 
-if (new URLSearchParams(location.search).get('view') === 'campus') {
-  ui.campusPage.hidden = false;
-  ui.datingPage.hidden = true;
-  document.title = '南京高校校园日常';
-  state.ageOnly = new URLSearchParams(location.search).get('group') === 'young';
+document.documentElement.dataset.view = pageView;
+ui.campusPage.hidden = pageView === 'dating';
+ui.datingPage.hidden = pageView !== 'dating';
+if (pageView === 'dating') {
+  document.title = '南京同城 · 找对象';
+  startDatingPage();
+} else {
+  document.title = preferredFeed ? '南京 · 我的推荐视频' : '南京高校校园日常';
+  ui.playerBrand.textContent = preferredFeed ? '南京 · 我的推荐' : '南京高校校园日常';
+  ui.campusFilters.hidden = preferredFeed;
+  ui.preferredControls.hidden = !preferredFeed;
+  state.ageOnly = !preferredFeed && new URLSearchParams(location.search).get('group') === 'young';
   ui.allVideosBtn.setAttribute('aria-pressed', String(!state.ageOnly));
   ui.ageVideosBtn.setAttribute('aria-pressed', String(state.ageOnly));
   startCampusPage();
-} else {
-  startDatingPage();
 }
