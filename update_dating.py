@@ -2,9 +2,11 @@
 
 import json
 import re
+import ssl
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 CHINA = timezone(timedelta(hours=8))
@@ -101,7 +103,16 @@ def fetch(url, payload=None):
     if payload is not None:
         body = json.dumps(payload).encode()
         headers.update({"Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
-    with urlopen(Request(url, data=body, headers=headers), timeout=12) as response:
+    request = Request(url, data=body, headers=headers)
+    try:
+        response = urlopen(request, timeout=12)
+    except URLError as error:
+        # The embed host occasionally closes the connection during its TLS handshake.
+        if payload is not None or not url.startswith(EMBED_API + "?") or not isinstance(
+                error.reason, (ssl.SSLEOFError, ConnectionResetError)):
+            raise
+        response = urlopen(request, timeout=12)
+    with response:
         return response.read().decode("utf-8")
 
 

@@ -2,10 +2,10 @@
 const { spawn } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
 
-const [binary, directory, id] = process.argv.slice(2);
-if (!/^\d{19}$/.test(id)) process.exit(1);
-
-const url = 'https://www.douyin.com/video/' + id;
+const [binary, directory, target, option] = process.argv.slice(2);
+const profileId = /^profile:([\w-]{8,160})$/.exec(target)?.[1];
+if (!profileId && !/^\d{19}$/.test(target)) process.exit(1);
+const url = profileId ? 'https://www.douyin.com/user/' + profileId : 'https://www.douyin.com/video/' + target;
 const browser = spawn(binary, [
   '--headless', '--no-first-run', '--no-default-browser-check', '--disable-dev-shm-usage',
   '--remote-debugging-pipe', '--user-data-dir=' + directory, 'about:blank',
@@ -63,21 +63,53 @@ function readCard() {
   };
 }
 
-async function read() {
-  const { targetId } = await command('Target.createTarget', { url: 'about:blank' });
-  const { sessionId } = await command('Target.attachToTarget', { targetId, flatten: true });
-  await command('Page.navigate', { url }, sessionId);
-  const end = Date.now() + 13000;
+function readProfile() {
+  const root = document.querySelector('[data-e2e="user-info"]');
+  const name = root?.querySelector('h1')?.innerText.trim();
+  const stat = root?.querySelector('[data-e2e="user-info-fans"]')?.innerText.trim()
+    .match(/^粉丝\s*([\d,.]+[万亿]?)$/);
+  if (!name || !stat) return null;
+  // These are the public account badges alongside the Douyin ID. Bio, name,
+  // IP province, and other people's posts must never supply a badge value.
+  const row = [...root.querySelectorAll('p')].find(p =>
+    [...p.children].some(el => /^抖音号[：:]/.test(el.innerText.trim())));
+  if (!row) return null;
+  const badges = [...(row?.children || [])].filter(el => el.getClientRects().length);
+  const texts = badges.map(el => el.innerText.trim());
+  const female = texts.includes('女') || badges.some(el => el.querySelector('mask[id^="woman_svg__"]'));
+  const male = texts.includes('男') || badges.some(el => el.querySelector('mask[id^="man_svg__"]'));
+  const age = texts.map(text => /^(\d{1,3})\s*岁$/.exec(text)).find(Boolean);
+  const nanjing = texts.some(text => /^(?:江苏省?\s*[·•]\s*)?南京市?$/.test(text));
+  return { profile: location.origin + location.pathname.replace(/\/$/, ''), name, count: stat[1],
+    female: female === male ? null : female, age: age ? Number(age[1]) : null, nanjing };
+}
+
+async function readPage(sessionId, targetUrl, extractor, end) {
+  await command('Page.navigate', { url: targetUrl }, sessionId);
   while (Date.now() < end) {
     try {
       const { result } = await command('Runtime.evaluate', {
-        expression: '(' + readCard.toString() + ')()', returnByValue: true,
+        expression: '(' + extractor.toString() + ')()', returnByValue: true,
       }, sessionId);
-      if (result.value) return result.value;
+      if (result.value && (extractor !== readProfile || result.value.profile === targetUrl.replace(/\/$/, ''))) {
+        return result.value;
+      }
     } catch { /* Normal navigations can replace the evaluation context. */ }
     await delay(300);
   }
   return null;
+}
+
+async function read() {
+  const { targetId } = await command('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await command('Target.attachToTarget', { targetId, flatten: true });
+  const end = Date.now() + 13000;
+  if (profileId) return readPage(sessionId, url, readProfile, end);
+  const card = await readPage(sessionId, url, readCard, end);
+  if (card && option === '--with-profile' && Date.now() < end) {
+    card.header = await readPage(sessionId, card.profile, readProfile, end).catch(() => null);
+  }
+  return card;
 }
 
 const deadline = setTimeout(() => browser.kill('SIGKILL'), 17500);

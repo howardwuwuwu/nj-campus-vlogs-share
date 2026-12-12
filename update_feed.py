@@ -193,14 +193,14 @@ def write_library(library):
     pending.replace(LIBRARY)
 
 
-def update_library(now, links):
+def update_library(now, links, discovered=None):
     library = json.loads(LIBRARY.read_text(encoding='utf-8'))
     videos = library.get('videos')
     if not isinstance(videos, list) or any(not isinstance(video, dict) for video in videos):
         raise ValueError('videos.json must contain a videos array of records')
     existing = {douyin_id(video.get('url')) for video in videos}
     existing.update(str(video.get('id')) for video in videos)
-    urls = links if links else discover(now)
+    urls = discovered if discovered is not None else (links or discover(now))
     candidates = {video_id for url in urls for video_id in [douyin_id(url)]
                   if video_id and video_id not in existing}
     if not links:
@@ -241,15 +241,26 @@ def run_updates(now, links):
         raise ValueError('videos.json must contain a campus library')
     failures = []
     refreshed_sections = {}
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        campus_search = pool.submit(discover, now) if not links else None
+
+        def campus_search_links():
+            if campus_search is not None:
+                try:
+                    yield from campus_search.result()
+                except (OSError, RuntimeError, ValueError):
+                    # The campus updater reports this error; the preferred feed has other sources.
+                    return
+
         campus_links = [video['url'] for video in original['videos']
                         if video.get('review') != 'hidden' and douyin_id(video.get('url'))]
         jobs = {'preferred': pool.submit(refresh_preferred, original.get('preferred', {}),
-                                         now, links or None, campus_links=campus_links)}
+                                         now, links or None, campus_links=campus_links,
+                                         campus_search_links=campus_search_links())}
         if not links:
             jobs['dating'] = pool.submit(refresh_dating, original.get('dating', {}), now)
         try:
-            update_library(now, links)
+            update_library(now, links, campus_search.result() if campus_search is not None else None)
         except (OSError, RuntimeError, ValueError) as error:
             failures.append('Campus library: ' + str(error))
         for section, job in jobs.items():
