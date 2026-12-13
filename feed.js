@@ -807,19 +807,168 @@ function startDatingPage() {
   void load();
 }
 
-document.documentElement.dataset.view = pageView;
-ui.campusPage.hidden = pageView === 'dating';
-ui.datingPage.hidden = pageView !== 'dating';
-if (pageView === 'dating') {
-  document.title = '南京同城 · 找对象';
-  startDatingPage();
+// BEGIN FRIEND VIEW
+// The fragment stays in the browser. The shared collection contains no personal notes or saved state.
+async function startJinlingShare() {
+  const template = document.getElementById('jinlingShare');
+  document.title = '金陵初见 · 好友分享';
+  document.querySelector('link[rel=stylesheet]')?.remove();
+  document.body.replaceChildren(template.content.cloneNode(true));
+  const $ = selector => document.querySelector(selector);
+  const unlock = $('#unlock');
+  const form = $('form');
+  const hint = $('#reason');
+  const field = $('form input');
+  const normalizeKey = input => {
+    const match = input.match(/(?:^|#)([a-f0-9]{32})(?![a-f0-9])/i);
+    return match ? match[1].toLowerCase() : '';
+  };
+  form.onsubmit = e => {
+    e.preventDefault();
+    const key = normalizeKey(field.value.trim());
+    if (!key || key === normalizeKey(location.hash)) {
+      hint.textContent = '链接无效，请重新复制朋友发来的完整链接。';
+      return;
+    }
+    location.hash = key;
+  };
+  window.addEventListener('hashchange', () => location.reload());
+  const key = normalizeKey(location.hash);
+  if (!key || !window.crypto?.subtle) {
+    unlock.hidden = false;
+    hint.textContent = key ? '请在手机系统浏览器中打开完整链接。' : '请粘贴包含 # 后面内容的完整链接，或扫描朋友发来的二维码。';
+    form.hidden = !!key;
+    return;
+  }
+  const packet = JSON.parse($('#sharedBundle').textContent);
+  let authors;
+  try {
+    const bytes = Uint8Array.from(key.match(/../g), part => parseInt(part, 16));
+    const keyObject = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
+    const binary = Uint8Array.from(atob(packet.blob), x => x.charCodeAt(0));
+    const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:binary.subarray(0,12)}, keyObject, binary.subarray(12));
+    authors = JSON.parse(new TextDecoder().decode(plain));
+  } catch {
+    unlock.hidden = false;
+    hint.textContent = '这条链接不完整或已经失效，请重新复制朋友发来的完整链接。';
+    return;
+  }
+  const shareURL = location.origin + location.pathname + '?view=jinling#' + key;
+  $('#collection').hidden = false;
+  $('#sharing').hidden = false;
+  $('#totals').textContent = authors.length + ' 位博主　·　' + authors.reduce((n,item)=>n+item.works.length,0) + ' 条作品';
+  const profiles = $('#profiles');
+  const likesKey = 'jinling-favorites-' + packet.id;
+  let likes = new Set(), mode = 'all', tag = '', timer;
+  try {
+    const saved = JSON.parse(localStorage.getItem(likesKey) || '[]');
+    if (Array.isArray(saved)) likes = new Set(saved.filter(i=>authors[i]));
+  } catch { /* The list still works without browser storage. */ }
+  function notify(text) {
+    const bar = $('.notice');
+    bar.textContent = text;
+    bar.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(()=>bar.hidden=true, 2600);
+  }
+  function copy() {
+    Promise.resolve().then(()=>navigator.clipboard.writeText(shareURL)).then(()=>notify('完整链接已复制，可以发给朋友了')).catch(()=>{
+      const modal = $('dialog'), box = $('dialog input');
+      box.value = shareURL;
+      modal.showModal();
+      box.select();
+    });
+  }
+  $('#copyList').onclick = copy;
+  $('dialog button').onclick = ()=>$('dialog').close();
+  if (navigator.share) {
+    $('#shareList').hidden = false;
+    $('#shareList').onclick = async () => {
+      try { await navigator.share({title:'金陵初见 · 南京随拍', url:shareURL}); }
+      catch (error) { if (error.name !== 'AbortError') copy(); }
+    };
+  }
+  const search = $('.lookup input');
+  const topics = ['', ...new Set(authors.flatMap(row=>row.tags))];
+  const chips = topics.map(topic=>{
+    const chip = document.createElement('button');
+    chip.textContent = topic || '全部风格';
+    chip.onclick = () => { tag = topic === tag ? '' : topic; render(); };
+    $('#topics').append(chip);
+    return chip;
+  });
+  const itemCards = authors.map((person,i)=>{
+    const card = $('#authorCard').content.firstElementChild.cloneNode(true);
+    const name = card.querySelector('.name');
+    name.textContent = person.name;
+    for (const a of card.querySelectorAll('a')) a.href = person.url;
+    card.querySelector('.avatar').append($('#artwork').content.children[i].cloneNode(true));
+    for (const trait of person.tags.slice(0,3)) {
+      const span = document.createElement('span');
+      span.textContent = trait;
+      card.querySelector('.traits').append(span);
+    }
+    for (const work of person.works) {
+      const anchor = document.createElement('a');
+      anchor.href = work.url;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.append($(work.url.includes('/video/') ? '#playIcon' : '#photoIcon').content.cloneNode(true), work.title);
+      card.querySelector('.works').append(anchor);
+    }
+    const like = card.querySelector('.like');
+    like.onclick = () => {
+      if (likes.has(i)) likes.delete(i); else likes.add(i);
+      try { localStorage.setItem(likesKey,JSON.stringify([...likes])); }
+      catch { notify('当前浏览器只能临时保存收藏'); }
+      render();
+    };
+    profiles.append(card);
+    return card;
+  });
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    let matches = 0;
+    authors.forEach((person,i)=>{
+      const card = itemCards[i], liked = likes.has(i);
+      const content = [person.name,...person.tags,...person.works.map(w=>w.title)].join(' ').toLowerCase();
+      card.hidden = (mode==='liked'&&!liked) || (!!tag&&!person.tags.includes(tag)) || !content.includes(query);
+      if (!card.hidden) matches++;
+      const heart = card.querySelector('.like');
+      heart.setAttribute('aria-pressed',String(liked));
+      heart.setAttribute('aria-label',(liked?'取消收藏 ':'收藏 ')+person.name);
+    });
+    $('#likedCount').textContent = likes.size;
+    document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===mode)));
+    chips.forEach((chip,i)=>chip.setAttribute('aria-pressed',String(tag===topics[i])));
+    $('.empty').hidden = matches>0;
+    $('.empty h2').textContent = mode==='liked'&&!likes.size ? '点一下爱心，把喜欢的博主收藏在这里' : '没有匹配的作品，换个风格试试';
+  }
+  document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{
+    mode=el.dataset.mode; tag=''; search.value=''; $('#topics').scrollLeft=0; render();
+  });
+  $('.empty button').onclick=()=>$('[data-mode="all"]').click();
+  search.oninput=render;
+  render();
+}
+
+if (viewName === 'jinling') {
+  void startJinlingShare();
 } else {
-  document.title = preferredFeed ? '南京 · 我的推荐视频' : '南京高校校园日常';
-  ui.playerBrand.textContent = preferredFeed ? '南京 · 我的推荐' : '南京高校校园日常';
-  ui.campusFilters.hidden = preferredFeed;
-  ui.preferredControls.hidden = !preferredFeed;
-  state.ageOnly = !preferredFeed && new URLSearchParams(location.search).get('group') === 'young';
-  ui.allVideosBtn.setAttribute('aria-pressed', String(!state.ageOnly));
-  ui.ageVideosBtn.setAttribute('aria-pressed', String(state.ageOnly));
-  startCampusPage();
+  document.documentElement.dataset.view = pageView;
+  ui.campusPage.hidden = pageView === 'dating';
+  ui.datingPage.hidden = pageView !== 'dating';
+  if (pageView === 'dating') {
+    document.title = '南京同城 · 找对象';
+    startDatingPage();
+  } else {
+    document.title = preferredFeed ? '南京 · 我的推荐视频' : '南京高校校园日常';
+    ui.playerBrand.textContent = preferredFeed ? '南京 · 我的推荐' : '南京高校校园日常';
+    ui.campusFilters.hidden = preferredFeed;
+    ui.preferredControls.hidden = !preferredFeed;
+    state.ageOnly = !preferredFeed && new URLSearchParams(location.search).get('group') === 'young';
+    ui.allVideosBtn.setAttribute('aria-pressed', String(!state.ageOnly));
+    ui.ageVideosBtn.setAttribute('aria-pressed', String(state.ageOnly));
+    startCampusPage();
+  }
 }
