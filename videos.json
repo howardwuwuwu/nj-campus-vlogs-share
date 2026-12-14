@@ -304,7 +304,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-13T02:51:16Z",
+    "checkedAt": "2026-12-14T02:27:53Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -369,6 +369,23 @@
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA7NnBDsqSJae7rXFVO3QYPTOjWKMk71VlDUMtD0biyUc",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
+      },
+      {
+        "id": "7711535630975634368",
+        "title": "南林研一|上课＋学习的一日volg~#研一新生日常 #工科女 #研一 #研究生日常 #大学生在学校吃什么",
+        "authorKey": "profile:MS4wLjABAAAAu7GJ1Yy-waGUP4SLq6adAXMJ3cf-8zyhoucSyYHpctYIQGLvgaMbrhenbSN0vR-t",
+        "author": "七七的幸福生活",
+        "followers": 102,
+        "followersSource": "official",
+        "student": true,
+        "age18To20": false,
+        "addedAt": "2026-12-14T02:27:53Z",
+        "followersAsOf": "2026-12-14",
+        "followersCheckedAt": "2026-12-14T02:27:53Z",
+        "followersFromProfile": true,
+        "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAu7GJ1Yy-waGUP4SLq6adAXMJ3cf-8zyhoucSyYHpctYIQGLvgaMbrhenbSN0vR-t",
+        "profileAge18To20": false,
+        "profileAgeCheckedAt": "2026-12-14T02:27:53Z"
       },
       {
         "id": "7710986805859917211",
@@ -547,8 +564,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-12",
-        "followersCheckedAt": "2026-12-12T04:10:42Z",
+        "followersAsOf": "2026-12-14",
+        "followersCheckedAt": "2026-12-14T02:27:53Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAaGy5TxYLmwCRHkPY0sb-pSfFe2Mt9tAkKCAjyv34epKhMai04cBSoQe66WYVSAd6",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -563,8 +580,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-12",
-        "followersCheckedAt": "2026-12-12T04:10:42Z",
+        "followersAsOf": "2026-12-14",
+        "followersCheckedAt": "2026-12-14T02:27:53Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAEEnc_klT1kOqw4I4t56fj1QPF-OUl2gsNPuncgTSYhOd5Q8Dw8ScA6flOGjWUJvy",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -574,13 +591,13 @@
         "title": "看看南工大女生好好吃饭 开启健身的一日vlog！都干了什么呢？#vlog #女大学生日常生活 #健身 #读书 #专转本",
         "authorKey": "profile:MS4wLjABAAAACHHdGRd2l_pPbY-5uaKFHgQaleVoJO4GR5FSDm3ZuMzxp8quPzjWAEMMLUIsFMZf",
         "author": "棉棉（上岸版）",
-        "followers": 374,
+        "followers": 375,
         "followersSource": "official",
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-12",
-        "followersCheckedAt": "2026-12-12T04:10:42Z",
+        "followersAsOf": "2026-12-14",
+        "followersCheckedAt": "2026-12-14T02:27:53Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAACHHdGRd2l_pPbY-5uaKFHgQaleVoJO4GR5FSDm3ZuMzxp8quPzjWAEMMLUIsFMZf"
       },
       {
@@ -593,9 +610,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-12",
-        "followersCheckedAt": "2026-12-12T03:28:20Z",
-        "followersFromProfile": true,
+        "followersAsOf": "2026-12-14",
+        "followersCheckedAt": "2026-12-14T02:27:53Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA2F3mEJQxBNLH3Gy1qq_819BZv-zAJUQBA0XyaYl-2oOlggRroODkQnVWFQhxYjQy",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -662,11 +678,11 @@
         "age18To20": true,
         "addedAt": "2026-12-11T08:34:47Z",
         "followersAsOf": "2026-12-11",
+        "followersCheckedAt": "2026-12-11T08:34:47Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA_kbX_2tHm483UxFJRzSDCyN_aIoy8XolGYBhhxHmAr_fPyJz-XhIWYKhUeqzNmr2",
         "authorAliases": [
           "work:7680977770360409398"
-        ],
-        "followersCheckedAt": "2026-12-11T08:34:47Z"
+        ]
       },
       {
         "id": "7678897131491034790",
@@ -836,7 +852,19 @@
       "53e30ddc63af6cd2",
       "028b00c18ceec094",
       "0f4e981275a04f6e",
-      "aa6e9f4aaa51034b"
+      "aa6e9f4aaa51034b",
+      "8c4d33c38b69082d",
+      "e10af4795c2e58e9",
+      "a14a860a5d972dfc",
+      "6df2f7b3aaecc7ad",
+      "ee950b4cd519c550",
+      "3618c2fda79887cc",
+      "52ad9d53b0da64d2",
+      "0870fbd2ae0f3b8a",
+      "5f49298f12010a42",
+      "0aa2dfdd9ce8aef6",
+      "b96bf94925a8f13b",
+      "5272178730e6b35f"
     ]
   }
 }
