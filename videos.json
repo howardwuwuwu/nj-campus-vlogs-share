@@ -304,7 +304,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-14T02:27:53Z",
+    "checkedAt": "2026-12-15T08:38:00Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -533,8 +533,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-12",
-        "followersCheckedAt": "2026-12-12T04:10:42Z",
+        "followersAsOf": "2026-12-15",
+        "followersCheckedAt": "2026-12-15T08:38:00Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAARrERajc9tp_mAf9O9MAiIq6vRhrF625blLqzth2VwjA2R0Mpvt0pytc3PQqJ-Dtz"
       },
       {
@@ -542,30 +542,29 @@
         "title": "欢迎收看我幸福又充实的一天！#南京大学 #女大学生 #vlog日常 #大学生活 #上热门",
         "authorKey": "profile:MS4wLjABAAAAH1QtO8sSGlQ0N60nATl9Efg31UiGGW8JmDWZkc0WrQgK2O8Xl1yt29SFK5buJlF2",
         "author": "浩喜欢李子",
-        "followers": 1403,
+        "followers": 1400,
         "followersSource": "official",
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-12",
-        "followersCheckedAt": "2026-12-12T03:28:20Z",
-        "followersFromProfile": true,
+        "followersAsOf": "2026-12-15",
+        "followersCheckedAt": "2026-12-15T08:38:00Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAH1QtO8sSGlQ0N60nATl9Efg31UiGGW8JmDWZkc0WrQgK2O8Xl1yt29SFK5buJlF2",
-        "profileAge18To20": true,
-        "profileAgeCheckedAt": "2026-12-12T03:28:20Z"
+        "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
+        "profileAge18To20": true
       },
       {
         "id": "7699811835575315684",
         "title": "🌞南艺大一vlog | 周四满课被疯狂折磨，无法耍起的一天 #vlog #南京艺术学院 #大学生 #早八 #满课",
         "authorKey": "profile:MS4wLjABAAAAaGy5TxYLmwCRHkPY0sb-pSfFe2Mt9tAkKCAjyv34epKhMai04cBSoQe66WYVSAd6",
         "author": "绮雾Aneitre",
-        "followers": 279,
+        "followers": 281,
         "followersSource": "official",
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-14",
-        "followersCheckedAt": "2026-12-14T02:27:53Z",
+        "followersAsOf": "2026-12-15",
+        "followersCheckedAt": "2026-12-15T08:38:00Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAaGy5TxYLmwCRHkPY0sb-pSfFe2Mt9tAkKCAjyv34epKhMai04cBSoQe66WYVSAd6",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -580,8 +579,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-14",
-        "followersCheckedAt": "2026-12-14T02:27:53Z",
+        "followersAsOf": "2026-12-15",
+        "followersCheckedAt": "2026-12-15T08:38:00Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAEEnc_klT1kOqw4I4t56fj1QPF-OUl2gsNPuncgTSYhOd5Q8Dw8ScA6flOGjWUJvy",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -751,6 +750,23 @@
         "profileAgeCheckedAt": "2026-12-11T19:28:56Z"
       },
       {
+        "id": "7618223496833190565",
+        "title": "##女大学生 #甜妹日常#南京大学生  #江宁大学城##南京传媒学院 我不就皮了一下 你找人把我齐刘海打歪也太过分了吧",
+        "authorKey": "profile:MS4wLjABAAAARmNYdzW8usXV-UjBq5u27GGblpBAgYhaUbkBK006sx0xYVK32zB9cKwwjFACxY-l",
+        "author": "𝗠𝗮𝗸𝗮𝗯aka",
+        "followers": 135,
+        "followersSource": "official",
+        "student": true,
+        "age18To20": false,
+        "addedAt": "2026-12-15T08:38:00Z",
+        "followersAsOf": "2026-12-15",
+        "followersCheckedAt": "2026-12-15T08:38:00Z",
+        "followersFromProfile": true,
+        "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAARmNYdzW8usXV-UjBq5u27GGblpBAgYhaUbkBK006sx0xYVK32zB9cKwwjFACxY-l",
+        "profileAge18To20": true,
+        "profileAgeCheckedAt": "2026-12-15T08:38:00Z"
+      },
+      {
         "id": "7599279458478822057",
         "title": "#记录校园生活 #南京艺术学院 #大学生 #vlog日常 #南京 好吧，这其实是2025年9月10号拍的视频…我现在才把它导出来剪好…拖延症拖了半年来的",
         "authorKey": "profile:MS4wLjABAAAA0pCze6fdG9bKLtakDn7DlbSsstuVs6XdWdv1f1V9JKA",
@@ -864,7 +880,19 @@
       "5f49298f12010a42",
       "0aa2dfdd9ce8aef6",
       "b96bf94925a8f13b",
-      "5272178730e6b35f"
+      "5272178730e6b35f",
+      "9eab31681e628161",
+      "e635c53c246b0607",
+      "e7364cb2e3ca633d",
+      "226ca65241ac3d8e",
+      "9ecf492a123578c4",
+      "6367d57e5cdd054e",
+      "a4510fe46ebcf682",
+      "a0527e6a93aa3d20",
+      "cdef6ce02808b4d7",
+      "2c7f9884821d1c3a",
+      "2b9d2a3aa38b05ad",
+      "bd5f7fe4c4910b4b"
     ]
   }
 }
