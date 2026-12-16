@@ -304,7 +304,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-16T05:01:21Z",
+    "checkedAt": "2026-12-16T20:16:32Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -467,8 +467,8 @@
         "followersCheckedAt": "2026-12-12T03:28:20Z",
         "followersFromProfile": true,
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAhejb1Or4qmwmESU3Sfnp7tJwfy41KOaPJLDaVWXlvua2N81hO8V2wSJB4fOawEHG",
-        "profileAge18To20": true,
-        "profileAgeCheckedAt": "2026-12-12T03:28:20Z"
+        "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
+        "profileAge18To20": true
       },
       {
         "id": "7704675689904116328",
@@ -484,8 +484,8 @@
         "followersCheckedAt": "2026-12-12T03:28:20Z",
         "followersFromProfile": true,
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAO2W5S-ie0CHW7SqXr5-lY0_J4s7aWGa9zBKUgeoirQbYK9LWCAYczqehfMyth22f",
-        "profileAge18To20": true,
-        "profileAgeCheckedAt": "2026-12-12T03:28:20Z"
+        "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
+        "profileAge18To20": true
       },
       {
         "id": "7703965658350186907",
@@ -501,8 +501,8 @@
         "followersCheckedAt": "2026-12-12T03:28:20Z",
         "followersFromProfile": true,
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAwc2GohUMdDaCddYNjTlm_jzCE7sjrR7teqmqnmELflE",
-        "profileAge18To20": false,
-        "profileAgeCheckedAt": "2026-12-12T03:28:20Z"
+        "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
+        "profileAge18To20": false
       },
       {
         "id": "7703597673543323382",
@@ -518,8 +518,8 @@
         "followersCheckedAt": "2026-12-12T03:28:20Z",
         "followersFromProfile": true,
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAbbduy6I3LCBE5f-Lhbu52QWm9CKyHbJPkQs4khSW0Muj3SeuoD___x4XlUCUJTAW",
-        "profileAge18To20": true,
-        "profileAgeCheckedAt": "2026-12-12T03:28:20Z"
+        "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
+        "profileAge18To20": true
       },
       {
         "id": "7701334776715882617",
@@ -902,7 +902,19 @@
       "3abd1be89d399c3e",
       "22ae855ac01d3e02",
       "035b2755db3a2f50",
-      "40f07394a7ab6cdb"
+      "40f07394a7ab6cdb",
+      "bf3d2468baf214e7",
+      "7389c86d0ec1f7b5",
+      "09ff5fafda0ab05c",
+      "768d922b53ce931c",
+      "269f21b6f21acb37",
+      "ad8364c78c1f398c",
+      "eebf08817dbf27ea",
+      "8b000e71eed1d012",
+      "90d09e773653a14e",
+      "188c7bdb73600dec",
+      "b66eafc54116ccae",
+      "f861e815483686ad"
     ]
   }
 }
