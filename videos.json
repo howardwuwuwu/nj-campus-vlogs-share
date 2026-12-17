@@ -304,7 +304,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-17T03:14:07Z",
+    "checkedAt": "2026-12-17T17:13:15Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -710,8 +710,8 @@
         "followersCheckedAt": "2026-12-12T03:28:20Z",
         "followersFromProfile": true,
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAKhHbcCcS8CGArQieMSO6oaQH3ZkNTliwYYQSHuTo3-uDv0lce9OKxzRaFTmK0BAi",
-        "profileAge18To20": true,
-        "profileAgeCheckedAt": "2026-12-12T03:28:20Z"
+        "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
+        "profileAge18To20": true
       },
       {
         "id": "7646423552018679202",
@@ -720,15 +720,15 @@
         "author": "朝阳路橙子",
         "followers": 2441,
         "followersSource": "official",
-        "followersFromProfile": true,
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-11T19:28:56Z",
         "followersAsOf": "2026-12-12",
         "followersCheckedAt": "2026-12-11T19:28:56Z",
+        "followersFromProfile": true,
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAHjCe4JMlbVQDV_s-1JVMhDwCw2pC9-1BgLeWRgKiM7x2FDPViBd3Wt4y5Lq9bxim",
-        "profileAge18To20": true,
-        "profileAgeCheckedAt": "2026-12-11T19:28:56Z"
+        "profileAgeCheckedAt": "2026-12-11T19:28:56Z",
+        "profileAge18To20": true
       },
       {
         "id": "7618223496833190565",
@@ -744,8 +744,8 @@
         "followersCheckedAt": "2026-12-15T08:38:00Z",
         "followersFromProfile": true,
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAARmNYdzW8usXV-UjBq5u27GGblpBAgYhaUbkBK006sx0xYVK32zB9cKwwjFACxY-l",
-        "profileAge18To20": true,
-        "profileAgeCheckedAt": "2026-12-15T08:38:00Z"
+        "profileAgeCheckedAt": "2026-12-15T08:38:00Z",
+        "profileAge18To20": true
       },
       {
         "id": "7599279458478822057",
@@ -761,8 +761,8 @@
         "followersCheckedAt": "2026-12-12T03:28:20Z",
         "followersFromProfile": true,
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA0pCze6fdG9bKLtakDn7DlbSsstuVs6XdWdv1f1V9JKA",
-        "profileAge18To20": true,
-        "profileAgeCheckedAt": "2026-12-12T03:28:20Z"
+        "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
+        "profileAge18To20": true
       },
       {
         "id": "7562568911092534528",
@@ -814,19 +814,9 @@
       }
     ],
     "recentChecks": [
-      "ab7a00b99badd65c",
       "360c325a15c6ed8b",
-      "c658421d51c58a01",
-      "669c432a5beeee05",
-      "9ac6185943bbc2f2",
       "de3bc79dd99677a6",
-      "ab5ca3d6bc1f07a6",
-      "ecb48410fb309cea",
-      "e893a70a55b0be2b",
-      "d9583dbde4f03476",
-      "f5aaaead3dc30cfb",
       "42cca213e7749a08",
-      "5ca5cf055003e8da",
       "89ca239cc549dbd4",
       "79e88f18afce2497",
       "43d4bf979d2ab86e",
@@ -899,7 +889,19 @@
       "0cd2d75abdb1b8b9",
       "1dc2c35d2c559ee5",
       "bb6f34a6ca48f4e4",
-      "fb01ebdcdb6dc6fe"
+      "fb01ebdcdb6dc6fe",
+      "648eff7404c0470c",
+      "603903bdc39284fa",
+      "ab7a00b99badd65c",
+      "c658421d51c58a01",
+      "669c432a5beeee05",
+      "9ac6185943bbc2f2",
+      "ab5ca3d6bc1f07a6",
+      "ecb48410fb309cea",
+      "e893a70a55b0be2b",
+      "d9583dbde4f03476",
+      "f5aaaead3dc30cfb",
+      "5ca5cf055003e8da"
     ]
   }
 }
