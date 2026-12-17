@@ -304,7 +304,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-16T20:16:32Z",
+    "checkedAt": "2026-12-17T03:14:07Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -682,23 +682,6 @@
         ]
       },
       {
-        "id": "7678897131491034790",
-        "title": "vlog|大二返校的一天 #校园生活记录 #大学生搬宿舍 #大学生 #日常vlog #东南大学",
-        "authorKey": "profile:MS4wLjABAAAAsn1h4RS67nDttlQogEnaluQFZesbajW_ZSOwp4iIrD3EObcDOpnFG8TBPJzn_hdA",
-        "author": "小马奶爱摸鱼🐟",
-        "followers": 56,
-        "followersSource": "official",
-        "student": true,
-        "age18To20": false,
-        "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-12",
-        "followersCheckedAt": "2026-12-12T03:28:20Z",
-        "followersFromProfile": true,
-        "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAsn1h4RS67nDttlQogEnaluQFZesbajW_ZSOwp4iIrD3EObcDOpnFG8TBPJzn_hdA",
-        "profileAge18To20": true,
-        "profileAgeCheckedAt": "2026-12-12T03:28:20Z"
-      },
-      {
         "id": "7662646763010416549",
         "title": "欢迎收看06女大学生带你逛校园（南京晓庄学院）第二篇ヽ(*≧ω≦)ﾉ#高校宿舍建设 #本科校园 #高校宿舍配置 #大学生快递站#逛校园",
         "authorKey": "profile:MS4wLjABAAAAvldQp7sbwMaLGi4chsZqCd4Cim_VupFgIkg1g7Js65U",
@@ -831,19 +814,9 @@
       }
     ],
     "recentChecks": [
-      "6324132186504f8a",
       "ab7a00b99badd65c",
       "360c325a15c6ed8b",
-      "219fe7d22f443a55",
-      "3e1b2b3aed6901af",
-      "baef875245d73e83",
-      "fa3e931470106233",
-      "8e72c75732ef54bc",
-      "0cd2d75abdb1b8b9",
-      "1dc2c35d2c559ee5",
       "c658421d51c58a01",
-      "bb6f34a6ca48f4e4",
-      "fb01ebdcdb6dc6fe",
       "669c432a5beeee05",
       "9ac6185943bbc2f2",
       "de3bc79dd99677a6",
@@ -914,7 +887,19 @@
       "90d09e773653a14e",
       "188c7bdb73600dec",
       "b66eafc54116ccae",
-      "f861e815483686ad"
+      "f861e815483686ad",
+      "9d742a2d78727b52",
+      "e29484928bf5364b",
+      "6324132186504f8a",
+      "219fe7d22f443a55",
+      "3e1b2b3aed6901af",
+      "baef875245d73e83",
+      "fa3e931470106233",
+      "8e72c75732ef54bc",
+      "0cd2d75abdb1b8b9",
+      "1dc2c35d2c559ee5",
+      "bb6f34a6ca48f4e4",
+      "fb01ebdcdb6dc6fe"
     ]
   }
 }
