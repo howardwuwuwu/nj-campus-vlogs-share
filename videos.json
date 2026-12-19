@@ -304,7 +304,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-19T02:05:58Z",
+    "checkedAt": "2026-12-19T15:53:30Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -698,14 +698,13 @@
         "title": "vlog第二弹！ #南京信息工程大学#校园生活 #女大学生苦练化妆日记 #vlog#fpy",
         "authorKey": "profile:MS4wLjABAAAAKhHbcCcS8CGArQieMSO6oaQH3ZkNTliwYYQSHuTo3-uDv0lce9OKxzRaFTmK0BAi",
         "author": "小f",
-        "followers": 2328,
+        "followers": 2320,
         "followersSource": "official",
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-12",
-        "followersCheckedAt": "2026-12-12T03:28:20Z",
-        "followersFromProfile": true,
+        "followersAsOf": "2026-12-19",
+        "followersCheckedAt": "2026-12-19T15:53:30Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAKhHbcCcS8CGArQieMSO6oaQH3ZkNTliwYYQSHuTo3-uDv0lce9OKxzRaFTmK0BAi",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -715,14 +714,13 @@
         "title": "分享一下平平无奇的一天吧 #南京大学 #女大学生 #07 #vlog日常 #热门",
         "authorKey": "profile:MS4wLjABAAAAHjCe4JMlbVQDV_s-1JVMhDwCw2pC9-1BgLeWRgKiM7x2FDPViBd3Wt4y5Lq9bxim",
         "author": "朝阳路橙子",
-        "followers": 2441,
+        "followers": 2438,
         "followersSource": "official",
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-11T19:28:56Z",
-        "followersAsOf": "2026-12-12",
-        "followersCheckedAt": "2026-12-11T19:28:56Z",
-        "followersFromProfile": true,
+        "followersAsOf": "2026-12-19",
+        "followersCheckedAt": "2026-12-19T15:53:30Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAHjCe4JMlbVQDV_s-1JVMhDwCw2pC9-1BgLeWRgKiM7x2FDPViBd3Wt4y5Lq9bxim",
         "profileAgeCheckedAt": "2026-12-11T19:28:56Z",
         "profileAge18To20": true
@@ -737,9 +735,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-15T08:38:00Z",
-        "followersAsOf": "2026-12-15",
-        "followersCheckedAt": "2026-12-15T08:38:00Z",
-        "followersFromProfile": true,
+        "followersAsOf": "2026-12-19",
+        "followersCheckedAt": "2026-12-19T15:53:30Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAARmNYdzW8usXV-UjBq5u27GGblpBAgYhaUbkBK006sx0xYVK32zB9cKwwjFACxY-l",
         "profileAgeCheckedAt": "2026-12-15T08:38:00Z",
         "profileAge18To20": true
@@ -811,18 +808,6 @@
       }
     ],
     "recentChecks": [
-      "360c325a15c6ed8b",
-      "de3bc79dd99677a6",
-      "89ca239cc549dbd4",
-      "6e6af875b03fe749",
-      "8c4d33c38b69082d",
-      "e10af4795c2e58e9",
-      "a14a860a5d972dfc",
-      "9eab31681e628161",
-      "e635c53c246b0607",
-      "226ca65241ac3d8e",
-      "9ecf492a123578c4",
-      "6367d57e5cdd054e",
       "cdef6ce02808b4d7",
       "2c7f9884821d1c3a",
       "2b9d2a3aa38b05ad",
@@ -906,7 +891,19 @@
       "427359045ff7c04f",
       "7e4a3e33d6c18759",
       "e1af3e6662ba7de9",
-      "101b4b048ba9ba60"
+      "101b4b048ba9ba60",
+      "b5ea9ddd023b7ec5",
+      "fe78db21295e999d",
+      "2341c2fb203144e7",
+      "9bdc084bc4b41af7",
+      "eafb9f6663e20d6a",
+      "7236faadfc650e9e",
+      "dfff3d6ad20e5eed",
+      "d7ad398786ef3bbb",
+      "89ca239cc549dbd4",
+      "9eab31681e628161",
+      "e635c53c246b0607",
+      "226ca65241ac3d8e"
     ]
   }
 }
