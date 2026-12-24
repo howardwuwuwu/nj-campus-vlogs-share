@@ -312,7 +312,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-24T03:13:59Z",
+    "checkedAt": "2026-12-24T17:42:12Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -596,8 +596,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-21",
-        "followersCheckedAt": "2026-12-21T02:00:19Z",
+        "followersAsOf": "2026-12-25",
+        "followersCheckedAt": "2026-12-24T17:42:12Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAEEnc_klT1kOqw4I4t56fj1QPF-OUl2gsNPuncgTSYhOd5Q8Dw8ScA6flOGjWUJvy",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -612,8 +612,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-23",
-        "followersCheckedAt": "2026-12-22T17:57:48Z",
+        "followersAsOf": "2026-12-25",
+        "followersCheckedAt": "2026-12-24T17:42:12Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAACHHdGRd2l_pPbY-5uaKFHgQaleVoJO4GR5FSDm3ZuMzxp8quPzjWAEMMLUIsFMZf"
       },
       {
@@ -626,8 +626,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-23",
-        "followersCheckedAt": "2026-12-22T17:57:48Z",
+        "followersAsOf": "2026-12-25",
+        "followersCheckedAt": "2026-12-24T17:42:12Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA2F3mEJQxBNLH3Gy1qq_819BZv-zAJUQBA0XyaYl-2oOlggRroODkQnVWFQhxYjQy",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -637,13 +637,13 @@
         "title": "如果有人问我来南京都去了哪里 我的回答是上课上课and上课😢\n#南京林业大学 #大学生 #留学日常",
         "authorKey": "profile:MS4wLjABAAAAfnV5FfaFKFbzAEGZP3c6kG5OLGHtdKE4ICe-j_vGR_Vr9xmBoqOPKczoO3ZvOA7n",
         "author": "小田同学",
-        "followers": 1629,
+        "followers": 1668,
         "followersSource": "official",
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-23",
-        "followersCheckedAt": "2026-12-22T17:57:48Z",
+        "followersAsOf": "2026-12-25",
+        "followersCheckedAt": "2026-12-24T17:42:12Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAfnV5FfaFKFbzAEGZP3c6kG5OLGHtdKE4ICe-j_vGR_Vr9xmBoqOPKczoO3ZvOA7n",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": false
@@ -698,21 +698,6 @@
         "authorAliases": [
           "work:7680977770360409398"
         ]
-      },
-      {
-        "id": "7662646763010416549",
-        "title": "欢迎收看06女大学生带你逛校园（南京晓庄学院）第二篇ヽ(*≧ω≦)ﾉ#高校宿舍建设 #本科校园 #高校宿舍配置 #大学生快递站#逛校园",
-        "authorKey": "profile:MS4wLjABAAAAvldQp7sbwMaLGi4chsZqCd4Cim_VupFgIkg1g7Js65U",
-        "author": "不想早起O.O",
-        "followers": 326,
-        "followersSource": "official",
-        "student": true,
-        "age18To20": true,
-        "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-12",
-        "followersCheckedAt": "2026-12-12T03:28:20Z",
-        "followersFromProfile": true,
-        "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAvldQp7sbwMaLGi4chsZqCd4Cim_VupFgIkg1g7Js65U"
       },
       {
         "id": "7651025708927965119",
@@ -845,18 +830,6 @@
       }
     ],
     "recentChecks": [
-      "2341c2fb203144e7",
-      "9bdc084bc4b41af7",
-      "eafb9f6663e20d6a",
-      "dfff3d6ad20e5eed",
-      "d7ad398786ef3bbb",
-      "89ca239cc549dbd4",
-      "226ca65241ac3d8e",
-      "9ecf492a123578c4",
-      "bf3d2468baf214e7",
-      "ad8364c78c1f398c",
-      "188c7bdb73600dec",
-      "fa3e931470106233",
       "8e72c75732ef54bc",
       "1dc2c35d2c559ee5",
       "fb01ebdcdb6dc6fe",
@@ -940,7 +913,19 @@
       "887bbcdadab27672",
       "9eab31681e628161",
       "e635c53c246b0607",
-      "4b109c033669164d"
+      "4b109c033669164d",
+      "79e88f18afce2497",
+      "43d4bf979d2ab86e",
+      "0ffe052e72a85695",
+      "453d7e52abb099f1",
+      "aa6e9f4aaa51034b",
+      "8c7734b69f942753",
+      "806d0afdca67e74d",
+      "028b00c18ceec094",
+      "450c3296616e838f",
+      "9eb9a714e34dcd8f",
+      "a1c25b242be1dc75",
+      "bf3d2468baf214e7"
     ]
   }
 }
