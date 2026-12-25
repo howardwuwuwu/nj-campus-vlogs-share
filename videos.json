@@ -312,7 +312,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-25T03:03:16Z",
+    "checkedAt": "2026-12-25T17:42:19Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -709,9 +709,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-22T03:54:07Z",
-        "followersAsOf": "2026-12-22",
-        "followersCheckedAt": "2026-12-22T03:54:07Z",
-        "followersFromProfile": true,
+        "followersAsOf": "2026-12-26",
+        "followersCheckedAt": "2026-12-25T17:42:19Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAcHVClFycx2AoSCe4yilQOuT5nzPbk2EnQZFfw3wXb1Fdqu7rsWb02yCD-K2eHdlO",
         "profileAgeCheckedAt": "2026-12-22T03:54:07Z",
         "profileAge18To20": false
@@ -721,13 +720,13 @@
         "title": "vlog第二弹！ #南京信息工程大学#校园生活 #女大学生苦练化妆日记 #vlog#fpy",
         "authorKey": "profile:MS4wLjABAAAAKhHbcCcS8CGArQieMSO6oaQH3ZkNTliwYYQSHuTo3-uDv0lce9OKxzRaFTmK0BAi",
         "author": "小f",
-        "followers": 2307,
+        "followers": 2300,
         "followersSource": "official",
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-23",
-        "followersCheckedAt": "2026-12-23T03:18:45Z",
+        "followersAsOf": "2026-12-26",
+        "followersCheckedAt": "2026-12-25T17:42:19Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAKhHbcCcS8CGArQieMSO6oaQH3ZkNTliwYYQSHuTo3-uDv0lce9OKxzRaFTmK0BAi",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -758,8 +757,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-15T08:38:00Z",
-        "followersAsOf": "2026-12-23",
-        "followersCheckedAt": "2026-12-23T03:18:45Z",
+        "followersAsOf": "2026-12-26",
+        "followersCheckedAt": "2026-12-25T17:42:19Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAARmNYdzW8usXV-UjBq5u27GGblpBAgYhaUbkBK006sx0xYVK32zB9cKwwjFACxY-l",
         "profileAgeCheckedAt": "2026-12-15T08:38:00Z",
         "profileAge18To20": true
@@ -830,18 +829,6 @@
       }
     ],
     "recentChecks": [
-      "8e72c75732ef54bc",
-      "1dc2c35d2c559ee5",
-      "ab7a00b99badd65c",
-      "ab5ca3d6bc1f07a6",
-      "e893a70a55b0be2b",
-      "5ca5cf055003e8da",
-      "4079afbf47d65f0a",
-      "5272178730e6b35f",
-      "7e4a3e33d6c18759",
-      "e1af3e6662ba7de9",
-      "101b4b048ba9ba60",
-      "d43770a91b0206cc",
       "84df2cc8425489ab",
       "3abd1be89d399c3e",
       "22ae855ac01d3e02",
@@ -925,7 +912,19 @@
       "5f49298f12010a42",
       "0aa2dfdd9ce8aef6",
       "a0527e6a93aa3d20",
-      "427359045ff7c04f"
+      "427359045ff7c04f",
+      "fa3e931470106233",
+      "89ca239cc549dbd4",
+      "ad8364c78c1f398c",
+      "63daf548f7650af8",
+      "9efa7b745e7cf2d3",
+      "bddb32ecb6b2a63e",
+      "ae6b51b4b8977cdf",
+      "bbbdf4a19574a6f7",
+      "188c7bdb73600dec",
+      "f62ff0ea5a490dab",
+      "56b7420c42e628c5",
+      "8e72c75732ef54bc"
     ]
   }
 }
