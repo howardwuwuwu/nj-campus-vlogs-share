@@ -312,7 +312,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-26T16:50:44Z",
+    "checkedAt": "2026-12-27T02:32:52Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -829,27 +829,15 @@
       }
     ],
     "recentChecks": [
-      "e53b94a084f7236a",
-      "9364e6677d116419",
-      "7a6b96f6dd2bae23",
-      "dddcdfadb855a501",
-      "64caf6aea2c250e1",
-      "3499cd13ffa0e03c",
-      "a91635b983c9b358",
       "0f3b1ede61078a68",
       "6a481686ff463857",
       "9950acef70340873",
       "bb871a19f5f5d910",
       "d787e53b93547ccf",
-      "0870fbd2ae0f3b8a",
       "648eff7404c0470c",
       "c658421d51c58a01",
-      "05bcde4d015a4dc0",
       "fc6a37ffe0a7ff13",
       "90d09e773653a14e",
-      "d9583dbde4f03476",
-      "7236faadfc650e9e",
-      "8c4d33c38b69082d",
       "269f21b6f21acb37",
       "8b000e71eed1d012",
       "6324132186504f8a",
@@ -924,7 +912,19 @@
       "e29484928bf5364b",
       "84df2cc8425489ab",
       "3abd1be89d399c3e",
-      "22ae855ac01d3e02"
+      "22ae855ac01d3e02",
+      "0f4e981275a04f6e",
+      "53e30ddc63af6cd2",
+      "b96bf94925a8f13b",
+      "ee950b4cd519c550",
+      "3b20751eaefae5d9",
+      "a4510fe46ebcf682",
+      "40f07394a7ab6cdb",
+      "0870fbd2ae0f3b8a",
+      "05bcde4d015a4dc0",
+      "d9583dbde4f03476",
+      "7236faadfc650e9e",
+      "8c4d33c38b69082d"
     ]
   }
 }
