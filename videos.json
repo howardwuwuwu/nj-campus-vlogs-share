@@ -312,7 +312,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-30T03:30:33Z",
+    "checkedAt": "2026-12-30T18:26:17Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -464,13 +464,13 @@
         "title": "11.9｜淡淡的一天#大学生 #校园日常记录 #南工大",
         "authorKey": "profile:MS4wLjABAAAAhejb1Or4qmwmESU3Sfnp7tJwfy41KOaPJLDaVWXlvua2N81hO8V2wSJB4fOawEHG",
         "author": "小米渣",
-        "followers": 304,
+        "followers": 310,
         "followersSource": "official",
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-29",
-        "followersCheckedAt": "2026-12-28T21:28:48Z",
+        "followersAsOf": "2026-12-31",
+        "followersCheckedAt": "2026-12-30T18:26:17Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAhejb1Or4qmwmESU3Sfnp7tJwfy41KOaPJLDaVWXlvua2N81hO8V2wSJB4fOawEHG",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -496,13 +496,13 @@
         "title": "NJU大二的一天💜 #下课吃什么 #南京大学  #女大学生早起日记 #日常vlog #在校的幸福生活",
         "authorKey": "profile:MS4wLjABAAAA10vwEx_sK9AL1fzBKYnv4QP66Hzc_bIvYKdbA_1wGG1j65sdQWuwFdbSNgPAGxuY",
         "author": "宜庭不是怡婷🫧",
-        "followers": 117,
+        "followers": 131,
         "followersSource": "official",
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-21T20:13:36Z",
-        "followersAsOf": "2026-12-29",
-        "followersCheckedAt": "2026-12-28T21:28:48Z",
+        "followersAsOf": "2026-12-31",
+        "followersCheckedAt": "2026-12-30T18:26:17Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA10vwEx_sK9AL1fzBKYnv4QP66Hzc_bIvYKdbA_1wGG1j65sdQWuwFdbSNgPAGxuY",
         "profileAgeCheckedAt": "2026-12-21T20:13:36Z",
         "profileAge18To20": true
@@ -829,16 +829,7 @@
       }
     ],
     "recentChecks": [
-      "453d7e52abb099f1",
-      "aa6e9f4aaa51034b",
-      "8c7734b69f942753",
-      "806d0afdca67e74d",
-      "028b00c18ceec094",
-      "450c3296616e838f",
-      "9eb9a714e34dcd8f",
-      "a1c25b242be1dc75",
       "89ca239cc549dbd4",
-      "ad8364c78c1f398c",
       "63daf548f7650af8",
       "9efa7b745e7cf2d3",
       "bddb32ecb6b2a63e",
@@ -850,9 +841,6 @@
       "59e6331e660bc73c",
       "801d62b1dab7df28",
       "2993d9ed48ae26bc",
-      "ee950b4cd519c550",
-      "3b20751eaefae5d9",
-      "a4510fe46ebcf682",
       "05bcde4d015a4dc0",
       "42cca213e7749a08",
       "9dc7d2b3521bd337",
@@ -924,7 +912,19 @@
       "d9583dbde4f03476",
       "7236faadfc650e9e",
       "8c4d33c38b69082d",
-      "bd5f7fe4c4910b4b"
+      "bd5f7fe4c4910b4b",
+      "43d4bf979d2ab86e",
+      "79e88f18afce2497",
+      "0ffe052e72a85695",
+      "453d7e52abb099f1",
+      "aa6e9f4aaa51034b",
+      "8c7734b69f942753",
+      "806d0afdca67e74d",
+      "450c3296616e838f",
+      "ad8364c78c1f398c",
+      "ee950b4cd519c550",
+      "3b20751eaefae5d9",
+      "a4510fe46ebcf682"
     ]
   }
 }
