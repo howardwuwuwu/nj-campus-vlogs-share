@@ -312,7 +312,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-29T18:48:44Z",
+    "checkedAt": "2026-12-30T03:30:33Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -335,13 +335,13 @@
         "title": "07女大🎒Vlog：淡淡的周末日记📔#大学生日常生活vlog #大学生周末vlog #南京铁道职业技术学院",
         "authorKey": "profile:MS4wLjABAAAAkruhFWHEFOd_2HngmvA1OrDgtV1FXtHr5vtRSysTyk3_5ZJqikqNXUreiZn2UmuH",
         "author": "Wen",
-        "followers": 332,
+        "followers": 329,
         "followersSource": "official",
         "student": true,
         "age18To20": true,
         "addedAt": "2026-12-11T19:28:56Z",
-        "followersAsOf": "2026-12-28",
-        "followersCheckedAt": "2026-12-28T02:50:51Z",
+        "followersAsOf": "2026-12-30",
+        "followersCheckedAt": "2026-12-30T03:30:33Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAkruhFWHEFOd_2HngmvA1OrDgtV1FXtHr5vtRSysTyk3_5ZJqikqNXUreiZn2UmuH"
       },
       {
@@ -829,7 +829,6 @@
       }
     ],
     "recentChecks": [
-      "0ffe052e72a85695",
       "453d7e52abb099f1",
       "aa6e9f4aaa51034b",
       "8c7734b69f942753",
@@ -850,27 +849,16 @@
       "869cadece3048ae2",
       "59e6331e660bc73c",
       "801d62b1dab7df28",
-      "e893a70a55b0be2b",
       "2993d9ed48ae26bc",
-      "22ae855ac01d3e02",
-      "0f4e981275a04f6e",
-      "53e30ddc63af6cd2",
-      "b96bf94925a8f13b",
       "ee950b4cd519c550",
       "3b20751eaefae5d9",
       "a4510fe46ebcf682",
-      "40f07394a7ab6cdb",
-      "0870fbd2ae0f3b8a",
       "05bcde4d015a4dc0",
-      "d9583dbde4f03476",
-      "7236faadfc650e9e",
-      "8c4d33c38b69082d",
       "42cca213e7749a08",
       "9dc7d2b3521bd337",
       "5d43af3ef1557370",
       "cfd8d5345bf53a47",
       "5db118cb7f43b6ac",
-      "bd5f7fe4c4910b4b",
       "9364e6677d116419",
       "3499cd13ffa0e03c",
       "e53b94a084f7236a",
@@ -924,7 +912,19 @@
       "4079afbf47d65f0a",
       "e29484928bf5364b",
       "84df2cc8425489ab",
-      "3abd1be89d399c3e"
+      "3abd1be89d399c3e",
+      "4b109c033669164d",
+      "e893a70a55b0be2b",
+      "22ae855ac01d3e02",
+      "0f4e981275a04f6e",
+      "53e30ddc63af6cd2",
+      "b96bf94925a8f13b",
+      "40f07394a7ab6cdb",
+      "0870fbd2ae0f3b8a",
+      "d9583dbde4f03476",
+      "7236faadfc650e9e",
+      "8c4d33c38b69082d",
+      "bd5f7fe4c4910b4b"
     ]
   }
 }
