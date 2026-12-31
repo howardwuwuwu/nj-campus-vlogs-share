@@ -312,7 +312,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2026-12-30T18:26:17Z",
+    "checkedAt": "2026-12-31T03:41:17Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -580,8 +580,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-29",
-        "followersCheckedAt": "2026-12-29T04:38:14Z",
+        "followersAsOf": "2026-12-31",
+        "followersCheckedAt": "2026-12-31T03:41:17Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAaGy5TxYLmwCRHkPY0sb-pSfFe2Mt9tAkKCAjyv34epKhMai04cBSoQe66WYVSAd6",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -596,8 +596,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-29",
-        "followersCheckedAt": "2026-12-29T04:38:14Z",
+        "followersAsOf": "2026-12-31",
+        "followersCheckedAt": "2026-12-31T03:41:17Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAAEEnc_klT1kOqw4I4t56fj1QPF-OUl2gsNPuncgTSYhOd5Q8Dw8ScA6flOGjWUJvy",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -607,13 +607,13 @@
         "title": "看看南工大女生好好吃饭 开启健身的一日vlog！都干了什么呢？#vlog #女大学生日常生活 #健身 #读书 #专转本",
         "authorKey": "profile:MS4wLjABAAAACHHdGRd2l_pPbY-5uaKFHgQaleVoJO4GR5FSDm3ZuMzxp8quPzjWAEMMLUIsFMZf",
         "author": "棉棉（上岸版）",
-        "followers": 386,
+        "followers": 385,
         "followersSource": "official",
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-29",
-        "followersCheckedAt": "2026-12-29T04:38:14Z",
+        "followersAsOf": "2026-12-31",
+        "followersCheckedAt": "2026-12-31T03:41:17Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAACHHdGRd2l_pPbY-5uaKFHgQaleVoJO4GR5FSDm3ZuMzxp8quPzjWAEMMLUIsFMZf"
       },
       {
@@ -626,8 +626,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-29",
-        "followersCheckedAt": "2026-12-29T04:38:14Z",
+        "followersAsOf": "2026-12-31",
+        "followersCheckedAt": "2026-12-31T03:41:17Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA2F3mEJQxBNLH3Gy1qq_819BZv-zAJUQBA0XyaYl-2oOlggRroODkQnVWFQhxYjQy",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -863,21 +863,9 @@
       "de3bc79dd99677a6",
       "d787e53b93547ccf",
       "bb871a19f5f5d910",
-      "2a8be27b933ec3e2",
       "f861e815483686ad",
       "469197cced1ebdc4",
       "bf3d2468baf214e7",
-      "fb01ebdcdb6dc6fe",
-      "669c432a5beeee05",
-      "9ac6185943bbc2f2",
-      "ecb48410fb309cea",
-      "f5aaaead3dc30cfb",
-      "6df2f7b3aaecc7ad",
-      "3618c2fda79887cc",
-      "52ad9d53b0da64d2",
-      "5f49298f12010a42",
-      "0aa2dfdd9ce8aef6",
-      "a0527e6a93aa3d20",
       "427359045ff7c04f",
       "7e4a3e33d6c18759",
       "e1af3e6662ba7de9",
@@ -924,7 +912,19 @@
       "ad8364c78c1f398c",
       "ee950b4cd519c550",
       "3b20751eaefae5d9",
-      "a4510fe46ebcf682"
+      "a4510fe46ebcf682",
+      "2a8be27b933ec3e2",
+      "fb01ebdcdb6dc6fe",
+      "669c432a5beeee05",
+      "9ac6185943bbc2f2",
+      "ecb48410fb309cea",
+      "f5aaaead3dc30cfb",
+      "6df2f7b3aaecc7ad",
+      "3618c2fda79887cc",
+      "52ad9d53b0da64d2",
+      "5f49298f12010a42",
+      "0aa2dfdd9ce8aef6",
+      "a0527e6a93aa3d20"
     ]
   }
 }
