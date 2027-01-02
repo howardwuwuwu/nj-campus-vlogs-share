@@ -312,7 +312,7 @@
     "posts": []
   },
   "preferred": {
-    "checkedAt": "2027-01-02T03:26:21Z",
+    "checkedAt": "2027-01-02T17:23:59Z",
     "posts": [
       {
         "id": "7717240571887221669",
@@ -806,8 +806,8 @@
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-12",
-        "followersCheckedAt": "2026-12-12T03:33:59Z",
+        "followersAsOf": "2027-01-03",
+        "followersCheckedAt": "2027-01-02T17:23:59Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAARsFFXHeMTnOp0BveZOxPH3chKZILiA_P8u_p2a1m8Ma_1ZXqCCLMGLsM-5_jn32r",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": true
@@ -833,28 +833,19 @@
         "title": "又又又要每天早起出早功啦\n #vlog日常  #女大学生 #南京传媒学院 #播音生",
         "authorKey": "profile:MS4wLjABAAAA628WZP4WK80cRaOeJF7n24p6w9j5UMSBW5Tm5n7n2Ow",
         "author": "颖/.",
-        "followers": 1375,
+        "followers": 1376,
         "followersSource": "official",
         "student": true,
         "age18To20": false,
         "addedAt": "2026-12-12T03:28:20Z",
-        "followersAsOf": "2026-12-18",
-        "followersCheckedAt": "2026-12-18T02:16:58Z",
+        "followersAsOf": "2027-01-03",
+        "followersCheckedAt": "2027-01-02T17:23:59Z",
         "profileUrl": "https://www.douyin.com/user/MS4wLjABAAAA628WZP4WK80cRaOeJF7n24p6w9j5UMSBW5Tm5n7n2Ow",
         "profileAgeCheckedAt": "2026-12-12T03:28:20Z",
         "profileAge18To20": false
       }
     ],
     "recentChecks": [
-      "59e6331e660bc73c",
-      "801d62b1dab7df28",
-      "2993d9ed48ae26bc",
-      "05bcde4d015a4dc0",
-      "42cca213e7749a08",
-      "9dc7d2b3521bd337",
-      "5d43af3ef1557370",
-      "cfd8d5345bf53a47",
-      "5db118cb7f43b6ac",
       "9364e6677d116419",
       "3499cd13ffa0e03c",
       "e53b94a084f7236a",
@@ -864,8 +855,6 @@
       "603903bdc39284fa",
       "bb871a19f5f5d910",
       "fc6a37ffe0a7ff13",
-      "fa3e931470106233",
-      "5ca5cf055003e8da",
       "4079afbf47d65f0a",
       "4b109c033669164d",
       "e893a70a55b0be2b",
@@ -873,7 +862,6 @@
       "8c4d33c38b69082d",
       "bd5f7fe4c4910b4b",
       "43d4bf979d2ab86e",
-      "79e88f18afce2497",
       "0ffe052e72a85695",
       "453d7e52abb099f1",
       "aa6e9f4aaa51034b",
@@ -941,7 +929,19 @@
       "0870fbd2ae0f3b8a",
       "d9583dbde4f03476",
       "ad8364c78c1f398c",
-      "ee950b4cd519c550"
+      "ee950b4cd519c550",
+      "6e6af875b03fe749",
+      "7bee7fc00c0d07f8",
+      "c01ac03c91d9ba09",
+      "910881d2c643e36a",
+      "f22156c71bfa9c7f",
+      "e7364cb2e3ca633d",
+      "56b7267ddb1a203a",
+      "42cca213e7749a08",
+      "9dc7d2b3521bd337",
+      "fa3e931470106233",
+      "5ca5cf055003e8da",
+      "79e88f18afce2497"
     ]
   }
 }
